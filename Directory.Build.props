@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    ===================================================================
+     VERSIONSNUMMER – ändra bara här.
+     Visas i fönstertiteln, i sidomenyn, under "Om PcInfo" och i rapporterna.
+     Följer Semantic Versioning: MAJOR.MINOR.PATCH
+    ===================================================================
+  -->
+  <PropertyGroup>
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>PcInfo</Product>
+    <Company>Rolf Torgersen</Company>
+    <Authors>Rolf Torgersen</Authors>
+    <Copyright>© 2026 Rolf Torgersen</Copyright>
+    <Description>Systeminformation för Windows: samlar uppgifter om processor, grafik, minne, lagring, Windows och säkerhet, hittar svagheter och ger förbättringstips. Rapport kan sparas som PDF och Word.</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

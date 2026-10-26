@@ -1,0 +1,40 @@
+using PcInfo.Models;
+
+namespace PcInfo.Services;
+
+/// <summary>Håller den senaste rapporten och meddelar vyerna när en ny finns.</summary>
+public static class ReportStore
+{
+    private static Task? _running;
+
+    public static PcReport? Current { get; private set; }
+    public static bool IsBusy => _running is { IsCompleted: false };
+
+    /// <summary>Anropas på UI-tråden när en ny rapport finns.</summary>
+    public static event Action? Changed;
+
+    /// <summary>Anropas på UI-tråden när insamlingen startar/slutar eller rapporterar framsteg.</summary>
+    public static event Action<bool, string>? BusyChanged;
+
+    public static Task RefreshAsync()
+    {
+        if (IsBusy) return _running!;
+        _running = RunAsync();
+        return _running;
+    }
+
+    private static async Task RunAsync()
+    {
+        BusyChanged?.Invoke(true, "Samlar in information…");
+        try
+        {
+            var progress = new Progress<string>(msg => BusyChanged?.Invoke(true, msg));
+            Current = await ReportBuilder.CreateAsync(progress);
+            Changed?.Invoke();
+        }
+        finally
+        {
+            BusyChanged?.Invoke(false, "");
+        }
+    }
+}

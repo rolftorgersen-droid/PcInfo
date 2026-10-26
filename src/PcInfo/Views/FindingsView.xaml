@@ -1,0 +1,60 @@
+<UserControl x:Class="PcInfo.Views.FindingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,30,34,34" MaxWidth="980" HorizontalAlignment="Left">
+
+            <Grid Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="Analys &amp; tips" Style="{StaticResource H1}" />
+                    <TextBlock Text="Svagheter, risker och styrkor som hittades – med förslag på vad du kan göra." Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Filter -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <CheckBox x:Name="ShowCritical" Content="Allvarliga" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
+                <CheckBox x:Name="ShowWarning" Content="Varningar" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
+                <CheckBox x:Name="ShowInfo" Content="Tips" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
+                <CheckBox x:Name="ShowGood" Content="Styrkor" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+            </StackPanel>
+
+            <TextBlock x:Name="EmptyText" Text="Inget att visa." Style="{StaticResource Muted}" Visibility="Collapsed" />
+
+            <ItemsControl x:Name="FindingList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="18,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="4" CornerRadius="2" Background="{Binding Brush}" Margin="0,0,16,0" />
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource Badge}" Background="{Binding SoftBrush}">
+                                            <TextBlock Text="{Binding SeverityText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding Brush}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Category}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" FontSize="16" Margin="0,8,0,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="13" Margin="0,4,0,0"
+                                               Visibility="{Binding DetailVisibility}" />
+                                    <Border Margin="0,10,0,0" CornerRadius="8" Padding="12,8" Background="{StaticResource Surface2Brush}"
+                                            Visibility="{Binding TipVisibility}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xEA80;"
+                                                       Foreground="{StaticResource AccentBrush}" FontSize="15" Margin="0,1,10,0" VerticalAlignment="Top" />
+                                            <TextBlock Text="{Binding Tip}" TextWrapping="Wrap" FontSize="13" />
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

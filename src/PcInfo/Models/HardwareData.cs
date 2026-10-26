@@ -1,0 +1,212 @@
+namespace PcInfo.Models;
+
+// Rådata som samlas in från Windows. Används både av analysen och för att bygga rapportens sektioner.
+
+public sealed class MachineData
+{
+    public string ComputerName { get; set; } = "";
+    public string UserName { get; set; } = "";
+    public string Domain { get; set; } = "";
+    public string Manufacturer { get; set; } = "";
+    public string Model { get; set; } = "";
+    public string ChassisType { get; set; } = "";
+    public bool IsLaptop { get; set; }
+
+    public string OsName { get; set; } = "";
+    public string OsDisplayVersion { get; set; } = "";
+    public string OsEdition { get; set; } = "";
+    public string OsArchitecture { get; set; } = "";
+    public int BuildNumber { get; set; }
+    public int Ubr { get; set; }
+    public string OsLanguage { get; set; } = "";
+    public DateTime? InstallDate { get; set; }
+    public DateTime? LastBoot { get; set; }
+    public TimeSpan? Uptime { get; set; }
+    public bool? Activated { get; set; }
+    public DateTime? LastUpdate { get; set; }
+    public string? LastUpdateId { get; set; }
+    public bool PendingReboot { get; set; }
+    public string TimeZone { get; set; } = "";
+
+    public string PowerPlan { get; set; } = "";
+    public bool PowerSaver { get; set; }
+
+    public string BoardManufacturer { get; set; } = "";
+    public string BoardProduct { get; set; } = "";
+    public string BiosVendor { get; set; } = "";
+    public string BiosVersion { get; set; } = "";
+    public DateTime? BiosDate { get; set; }
+    public string FirmwareType { get; set; } = "";
+    public bool? SecureBoot { get; set; }
+
+    public List<string> StartupItems { get; } = [];
+
+    public bool IsWindows11 => BuildNumber >= 22000;
+}
+
+public sealed class CpuData
+{
+    public string Name { get; set; } = "";
+    public string Manufacturer { get; set; } = "";
+    public string Socket { get; set; } = "";
+    public string Architecture { get; set; } = "";
+    public int Sockets { get; set; } = 1;
+    public int Cores { get; set; }
+    public int Threads { get; set; }
+    public int MaxMhz { get; set; }
+    public int CurrentMhz { get; set; }
+    public long L2Kb { get; set; }
+    public long L3Kb { get; set; }
+    public int? LoadPercent { get; set; }
+    public bool? VirtualizationEnabled { get; set; }
+}
+
+public sealed class GpuData
+{
+    public string Name { get; set; } = "";
+    public string Vendor { get; set; } = "";
+    public string Processor { get; set; } = "";
+    public string DriverVersion { get; set; } = "";
+    public DateTime? DriverDate { get; set; }
+    public long MemoryBytes { get; set; }
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public int RefreshRate { get; set; }
+    public string Status { get; set; } = "";
+    public bool IsBasicDriver { get; set; }
+    public bool IsVirtual { get; set; }
+}
+
+public sealed class MonitorData
+{
+    public string Name { get; set; } = "";
+    public string Manufacturer { get; set; } = "";
+    public int? Year { get; set; }
+}
+
+public sealed class MemoryModule
+{
+    public string Slot { get; set; } = "";
+    public string Manufacturer { get; set; } = "";
+    public string PartNumber { get; set; } = "";
+    public long Capacity { get; set; }
+    public int Speed { get; set; }
+    public int ConfiguredSpeed { get; set; }
+    public string Type { get; set; } = "";
+    public string FormFactor { get; set; } = "";
+}
+
+public sealed class MemoryData
+{
+    public long Total { get; set; }
+    public long Available { get; set; }
+    public long CommitTotal { get; set; }
+    public long CommitLimit { get; set; }
+    public int Slots { get; set; }
+    public long MaxCapacity { get; set; }
+    public List<MemoryModule> Modules { get; } = [];
+
+    public double UsedPercent => Total > 0 ? 100.0 * (Total - Available) / Total : 0;
+}
+
+public sealed class DiskData
+{
+    public int Number { get; set; } = -1;
+    public string Name { get; set; } = "";
+    public string MediaType { get; set; } = "";
+    public string BusType { get; set; } = "";
+    public string Health { get; set; } = "";
+    public bool IsHealthy { get; set; } = true;
+    public string Firmware { get; set; } = "";
+    public long Size { get; set; }
+    public bool IsSystemDisk { get; set; }
+    public int? TemperatureC { get; set; }
+    public int? WearPercent { get; set; }
+    public long? PowerOnHours { get; set; }
+
+    public bool IsHdd => MediaType == "HDD";
+    public bool IsSsd => MediaType is "SSD" or "NVMe SSD";
+}
+
+public sealed class VolumeData
+{
+    public string Letter { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string FileSystem { get; set; } = "";
+    public string DriveType { get; set; } = "";
+    public long Total { get; set; }
+    public long Free { get; set; }
+    public bool IsSystem { get; set; }
+
+    public double UsedPercent => Total > 0 ? 100.0 * (Total - Free) / Total : 0;
+    public double FreePercent => Total > 0 ? 100.0 * Free / Total : 0;
+}
+
+public sealed class AvProduct
+{
+    public string Name { get; set; } = "";
+    public bool Enabled { get; set; }
+    public bool UpToDate { get; set; }
+}
+
+public sealed class SecurityData
+{
+    public bool IsAdmin { get; set; }
+    public List<AvProduct> Antivirus { get; } = [];
+    public List<string> FirewallProducts { get; } = [];
+    public bool? DefenderEnabled { get; set; }
+    public bool? DefenderRealtime { get; set; }
+    public int? SignatureAgeDays { get; set; }
+    public int? QuickScanAgeDays { get; set; }
+    public bool? FirewallDomain { get; set; }
+    public bool? FirewallPrivate { get; set; }
+    public bool? FirewallPublic { get; set; }
+    public bool? Uac { get; set; }
+    public bool? TpmPresent { get; set; }
+    public string TpmVersion { get; set; } = "";
+    public string BitLocker { get; set; } = "";
+    public bool? BitLockerOn { get; set; }
+}
+
+public sealed class NetworkAdapterData
+{
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Type { get; set; } = "";
+    public string Mac { get; set; } = "";
+    public string IPv4 { get; set; } = "";
+    public string Gateway { get; set; } = "";
+    public string Dns { get; set; } = "";
+    public long Speed { get; set; }
+    public bool IsWireless { get; set; }
+}
+
+public sealed class BatteryData
+{
+    public bool Present { get; set; }
+    public string Name { get; set; } = "";
+    public int? ChargePercent { get; set; }
+    public string Status { get; set; } = "";
+    public long? DesignCapacity { get; set; }
+    public long? FullCapacity { get; set; }
+    public int? CycleCount { get; set; }
+
+    public double? HealthPercent =>
+        DesignCapacity is > 0 && FullCapacity is > 0 ? Math.Min(100, 100.0 * FullCapacity.Value / DesignCapacity.Value) : null;
+}
+
+/// <summary>Allt som samlats in vid ett tillfälle.</summary>
+public sealed class RawData
+{
+    public DateTime Collected { get; set; } = DateTime.Now;
+    public MachineData Machine { get; set; } = new();
+    public CpuData Cpu { get; set; } = new();
+    public List<GpuData> Gpus { get; set; } = [];
+    public List<MonitorData> Monitors { get; set; } = [];
+    public MemoryData Memory { get; set; } = new();
+    public List<DiskData> Disks { get; set; } = [];
+    public List<VolumeData> Volumes { get; set; } = [];
+    public SecurityData Security { get; set; } = new();
+    public List<NetworkAdapterData> Network { get; set; } = [];
+    public BatteryData Battery { get; set; } = new();
+}
