@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using PcInfo.Infrastructure;
+using Format = PcInfo.Infrastructure.Format;
 using PcInfo.Models;
 
 namespace PcInfo.Export;

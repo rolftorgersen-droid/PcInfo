@@ -15,7 +15,7 @@ public static class Wmi
     {
         try
         {
-            var options = new EnumerationOptions { Timeout = TimeSpan.FromSeconds(timeoutSeconds), ReturnImmediately = true };
+            var options = new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(timeoutSeconds), ReturnImmediately = true };
             using var searcher = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(query), options);
             return searcher.Get().Cast<ManagementBaseObject>().ToList();
         }
