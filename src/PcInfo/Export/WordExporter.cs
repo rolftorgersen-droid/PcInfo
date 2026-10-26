@@ -155,19 +155,20 @@ public static class WordExporter
     {
         var border = shaded ? BorderValues.None : BorderValues.Single;
         var table = new Table(new TableProperties(
+            // Elementens ordning måste följa Open XML-schemat, annars klagar Word.
             new TableWidth { Width = ContentWidth.ToString(), Type = TableWidthUnitValues.Dxa },
-            new TableLayout { Type = TableLayoutValues.Fixed },
             new TableBorders(
                 new TopBorder { Val = BorderValues.None },
                 new LeftBorder { Val = BorderValues.None },
-                new RightBorder { Val = BorderValues.None },
                 new BottomBorder { Val = border, Size = 4U, Color = LineColor },
+                new RightBorder { Val = BorderValues.None },
                 new InsideHorizontalBorder { Val = border, Size = 4U, Color = LineColor },
                 new InsideVerticalBorder { Val = BorderValues.None }),
+            new TableLayout { Type = TableLayoutValues.Fixed },
             new TableCellMarginDefault(
                 new TopMargin { Width = "50", Type = TableWidthUnitValues.Dxa },
-                new BottomMargin { Width = "50", Type = TableWidthUnitValues.Dxa },
                 new TableCellLeftMargin { Width = (short)100, Type = TableWidthValues.Dxa },
+                new BottomMargin { Width = "50", Type = TableWidthUnitValues.Dxa },
                 new TableCellRightMargin { Width = (short)100, Type = TableWidthValues.Dxa })));
         var grid = new TableGrid();
         foreach (var w in widths) grid.Append(new GridColumn { Width = w.ToString() });
@@ -195,9 +196,9 @@ public static class WordExporter
         styles.Append(new DocDefaults(
             new RunPropertiesDefault(new RunPropertiesBaseStyle(
                 new RunFonts { Ascii = "Segoe UI", HighAnsi = "Segoe UI", ComplexScript = "Segoe UI", EastAsia = "Segoe UI" },
+                new Color { Val = "1F2937" },
                 new FontSize { Val = "19" },
                 new FontSizeComplexScript { Val = "19" },
-                new Color { Val = "1F2937" },
                 new Languages { Val = "sv-SE" })),
             new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(
                 new SpacingBetweenLines { After = "40", Line = "264", LineRule = LineSpacingRuleValues.Auto }))));
