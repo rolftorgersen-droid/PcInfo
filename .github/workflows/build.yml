@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -16,13 +19,56 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Läs versionsnummer
+        id: ver
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $v = ($props.Project.PropertyGroup | Where-Object { $_.VersionPrefix } | Select-Object -First 1).VersionPrefix.Trim()
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
       - name: Bygg (Release)
         run: dotnet build src/PcInfo/PcInfo.csproj -c Release
 
+      # Fristående exe: .NET behöver inte vara installerat på datorn.
       - name: Publicera exe
-        run: dotnet publish src/PcInfo/PcInfo.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+        run: dotnet publish src/PcInfo/PcInfo.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+
+      - name: Installera Inno Setup (om det saknas)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Skapa installationsfil
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" "/DSourceDir=..\publish" installer\PcInfo.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PcInfo-Setup-${{ steps.ver.outputs.version }}
+          path: installer-output/*.exe
 
       - uses: actions/upload-artifact@v4
         with:
           name: PcInfo-win-x64
           path: publish/
+
+      # Ny version i Directory.Build.props på main => ny release med installationsfilen.
+      - name: Publicera release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $setup = "installer-output\PcInfo-Setup-$v.exe"
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release v$v finns redan – uppdaterar installationsfilen."
+            gh release upload "v$v" $setup --clobber
+          } else {
+            gh release create "v$v" $setup --title "PcInfo $v" --notes "Ladda ned **PcInfo-Setup-$v.exe** nedan och kör den. Se [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) för ändringar."
+          }

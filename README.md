@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Version 1.0.0</b> · WPF · .NET 10 · Windows 10/11</p>
+<p align="center"><b>Version 1.0.1</b> · WPF · .NET 10 · Windows 10/11</p>
 
 PcInfo samlar in information om datorn det körs på – processor, grafikkort, minne, lagring, Windows-version, säkerhet med mera – och analyserar resultatet. Programmet pekar ut svagheter och ger konkreta tips på förbättringar. Allt kan sparas som en rapport i **PDF** eller **Word**.
 
@@ -36,7 +36,13 @@ PcInfo samlar in information om datorn det körs på – processor, grafikkort, 
 - Väntande omstart, inga uppdateringar på länge, många autostartprogram
 - Slitet batteri
 
-## Kom igång
+## Installera
+
+Ladda ned **PcInfo-Setup-x.y.z.exe** från [Releases](https://github.com/rolftorgersen-droid/PcInfo/releases/latest) och kör den. Inget mer behövs – .NET följer med.
+
+Windows SmartScreen kan varna eftersom filen inte är kodsignerad: klicka **Mer info › Kör ändå**.
+
+## Kom igång (utveckling)
 
 1. Installera **Visual Studio 2022 (17.14+) eller 2026** med arbetsbelastningen *.NET desktop development* och **.NET 10 SDK**.
 2. Klona repot och öppna `PcInfo.slnx`.
@@ -63,9 +69,11 @@ src/PcInfo/
 └── Views/           Översikt, analys, en generisk sektionsvy, rapport, om
 ```
 
-## Bygge
+## Bygge och release
 
-Varje push till `main` byggs automatiskt av GitHub Actions. Den färdiga exe-filen finns under **Actions › senaste körningen › Artifacts › PcInfo-win-x64** (kräver .NET 10 Desktop Runtime).
+Varje push till `main` byggs automatiskt av GitHub Actions, som också skapar installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
+
+**Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv i `CHANGELOG.md` och pusha. Då skapas automatiskt en release `vX.Y.Z` med installationsfilen. Pushar du utan att höja versionen ersätts installationsfilen i den befintliga releasen.
 
 ## Licenser
 

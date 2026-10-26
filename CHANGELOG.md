@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.0.1] – 2026-10-26
+
+- **Nytt**: installationsprogram (`PcInfo-Setup-1.0.1.exe`) gjort med Inno Setup. Installerar i Program Files, skapar genväg i Startmenyn (valfritt på skrivbordet) och syns under *Appar* i Windows för avinstallation.
+- **Nytt**: programmet publiceras som fristående exe – .NET behöver inte vara installerat.
+- **Nytt**: varje ny version på `main` blir automatiskt en release på GitHub med installationsfilen.
+
 ## [1.0.0] – 2026-10-26
 
 Första versionen.
