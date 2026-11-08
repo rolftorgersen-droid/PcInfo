@@ -46,26 +46,75 @@ public static class Analyzer
 
     // ---------------------------------------------------------------------
 
+    public enum SupportStatus { Unknown, Supported, EndingSoon, Ended }
+
+    public readonly record struct WindowsSupportInfo(SupportStatus Status, DateTime? End);
+
+    /// <summary>
+    /// Sista dag med säkerhetsuppdateringar per build: (Home/Pro, Enterprise/Education).
+    /// Källa: Microsofts livscykelsidor för Windows 10 och Windows 11. Fyll på när en ny version släpps.
+    /// </summary>
+    private static readonly (int Build, DateTime Home, DateTime Enterprise)[] Windows11Lifecycle =
+    [
+        (22000, new(2023, 10, 10), new(2024, 10, 8)),   // 21H2
+        (22621, new(2024, 10, 8), new(2025, 10, 14)),   // 22H2
+        (22631, new(2025, 11, 11), new(2026, 11, 10)),  // 23H2
+        (26100, new(2026, 10, 13), new(2027, 10, 12)),  // 24H2
+        (26200, new(2027, 10, 12), new(2028, 10, 10)),  // 25H2
+    ];
+
+    /// <summary>Senaste kända build. Nyare builds än så räknas som aktuella.</summary>
+    private static int LatestKnownBuild => Windows11Lifecycle[^1].Build;
+
+    /// <summary>Bedömer om Windows-versionen fortfarande får säkerhetsuppdateringar.</summary>
+    public static WindowsSupportInfo WindowsSupport(MachineData m)
+    {
+        // Windows Server och LTSC har egna, långa livscykler – larma inte felaktigt.
+        if (m.BuildNumber <= 0 || m.IsServer || m.IsLtsc) return new(SupportStatus.Unknown, null);
+
+        DateTime? end = null;
+        if (!m.IsWindows11)
+            end = new DateTime(2025, 10, 14);
+        else if (m.BuildNumber <= LatestKnownBuild)
+        {
+            var row = Windows11Lifecycle.LastOrDefault(x => x.Build <= m.BuildNumber);
+            if (row.Build > 0) end = m.IsEnterpriseOrEducation ? row.Enterprise : row.Home;
+        }
+        if (end is null) return new(SupportStatus.Supported, null);
+
+        var today = DateTime.Today;
+        var status = today > end.Value ? SupportStatus.Ended
+                   : (end.Value - today).TotalDays < 120 ? SupportStatus.EndingSoon
+                   : SupportStatus.Supported;
+        return new(status, end);
+    }
+
     private static void Windows(RawData r, List<Finding> f)
     {
         var m = r.Machine;
         const string cat = "Windows";
 
-        if (m.BuildNumber > 0 && m.BuildNumber < 22000)
+        switch (WindowsSupport(m))
         {
-            f.Add(new(Severity.Critical, cat, "Windows 10 får inte längre säkerhetsuppdateringar",
-                $"Datorn kör {m.OsName} ({m.OsDisplayVersion}). Microsofts ordinarie support för Windows 10 upphörde 14 oktober 2025.",
-                "Uppgradera till Windows 11 (gratis om datorn uppfyller kraven), eller anslut till Extended Security Updates (ESU) som tillfällig lösning."));
-        }
-        else if (m.IsWindows11 && m.BuildNumber < 26100)
-        {
-            f.Add(new(Severity.Warning, cat, "Äldre version av Windows 11",
-                $"Version {m.OsDisplayVersion} (build {m.BuildNumber}) har nått eller närmar sig slutet av sin support.",
-                "Öppna Inställningar › Windows Update och installera den senaste funktionsuppdateringen (24H2 eller senare)."));
-        }
-        else if (m.IsWindows11)
-        {
-            f.Add(new(Severity.Good, cat, "Aktuell Windows-version", $"{m.OsName} {m.OsDisplayVersion} (build {m.BuildNumber}.{m.Ubr})."));
+            case { Status: SupportStatus.Ended } w when !m.IsWindows11:
+                f.Add(new(Severity.Critical, cat, "Windows 10 får inte längre säkerhetsuppdateringar",
+                    $"Datorn kör {m.OsName} ({m.OsDisplayVersion}). Microsofts ordinarie support för Windows 10 upphörde {Format.Date(w.End)}.",
+                    "Uppgradera till Windows 11 (gratis om datorn uppfyller kraven), eller anslut till Extended Security Updates (ESU) som tillfällig lösning."));
+                break;
+            case { Status: SupportStatus.Ended } w:
+                f.Add(new(Severity.Critical, cat, "Windows 11-versionen får inte längre säkerhetsuppdateringar",
+                    $"Version {m.OsDisplayVersion} (build {m.BuildNumber}) av {m.OsName} fick sin sista säkerhetsuppdatering {Format.Date(w.End)}.",
+                    "Öppna Inställningar › Windows Update och installera den senaste funktionsuppdateringen. Den är gratis och dina filer och program finns kvar."));
+                break;
+            case { Status: SupportStatus.EndingSoon } w:
+                f.Add(new(Severity.Warning, cat, "Windows-versionen når snart slutet av sin support",
+                    $"Version {m.OsDisplayVersion} (build {m.BuildNumber}) får säkerhetsuppdateringar till {Format.Date(w.End)}.",
+                    "Installera den senaste funktionsuppdateringen via Inställningar › Windows Update innan dess."));
+                break;
+            case { Status: SupportStatus.Supported }:
+                f.Add(new(Severity.Good, cat, "Windows-versionen får säkerhetsuppdateringar",
+                    $"{m.OsName} {m.OsDisplayVersion} (build {m.BuildNumber}.{m.Ubr})."));
+                break;
         }
 
         if (m.Activated == false)
@@ -210,7 +259,7 @@ public static class Analyzer
         foreach (var d in r.Disks)
         {
             if (!d.IsHealthy)
-                f.Add(new(Severity.Critical, cat, $"Disken \"{d.Name}\" rapporterar problem",
+                f.Add(new(d.HealthWarning ? Severity.Warning : Severity.Critical, cat, $"Disken \"{d.Name}\" rapporterar problem",
                     $"Hälsostatus: {d.Health}. Disken kan vara på väg att gå sönder.",
                     "Säkerhetskopiera viktiga filer omedelbart och planera ett diskbyte."));
             if (d.WearPercent is >= 80)

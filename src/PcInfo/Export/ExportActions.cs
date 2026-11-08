@@ -33,12 +33,19 @@ public static class ExportActions
             Filter = pdf ? "PDF-dokument (*.pdf)|*.pdf" : "Word-dokument (*.docx)|*.docx",
             DefaultExt = pdf ? ".pdf" : ".docx",
             FileName = $"PcInfo-{SafeName(report.ComputerName)}-{report.Created:yyyy-MM-dd}",
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            InitialDirectory = Directory.Exists(AppSettings.Current.ReportFolder)
+                ? AppSettings.Current.ReportFolder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             AddExtension = true,
             OverwritePrompt = true,
         };
         if (dlg.ShowDialog(owner) != true) return;
         var path = dlg.FileName;
+        if (System.IO.Path.GetDirectoryName(path) is { Length: > 0 } folder)
+        {
+            AppSettings.Current.ReportFolder = folder;
+            AppSettings.Current.Save();
+        }
 
         var logo = pdf ? LoadLogo() : null;
         Mouse.OverrideCursor = Cursors.Wait;

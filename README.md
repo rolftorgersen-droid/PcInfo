@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Version 1.0.1</b> · WPF · .NET 10 · Windows 10/11</p>
+<p align="center"><b>Version 1.1.0</b> · WPF · .NET 10 · Windows 10/11</p>
 
 PcInfo samlar in information om datorn det körs på – processor, grafikkort, minne, lagring, Windows-version, säkerhet med mera – och analyserar resultatet. Programmet pekar ut svagheter och ger konkreta tips på förbättringar. Allt kan sparas som en rapport i **PDF** eller **Word**.
 
@@ -38,7 +38,9 @@ PcInfo samlar in information om datorn det körs på – processor, grafikkort, 
 
 ## Installera
 
-Ladda ned **PcInfo-Setup-x.y.z.exe** från [Releases](https://github.com/rolftorgersen-droid/PcInfo/releases/latest) och kör den. Inget mer behövs – .NET följer med.
+Ladda ned **PcInfo-Setup-x.y.z.exe** från **[rolfit.se/program/pcinfo](https://rolfit.se/program/pcinfo/)** (eller från [Releases](https://github.com/rolftorgersen-droid/PcInfo/releases/latest)) och kör den. Inget mer behövs – .NET följer med, och inga administratörsrättigheter krävs.
+
+Från version 1.1.0 uppdaterar PcInfo sig själv: när en ny version finns visas en rad överst i fönstret med **Installera nu**. Kontrollen kan stängas av under *Om PcInfo → Uppdateringar*.
 
 Windows SmartScreen kan varna eftersom filen inte är kodsignerad: klicka **Mer info › Kör ändå**.
 
@@ -64,16 +66,29 @@ src/PcInfo/
 ├── Export/          PDF (QuestPDF), Word (Open XML) och text
 ├── Infrastructure/  WMI, Win32/register, formatering, hjälpklasser
 ├── Models/          Rådata och rapportmodell
-├── Services/        Insamling, analys och rapportbyggare
+├── Services/        Insamling, analys, rapportbyggare, inställningar och uppdateringar
 ├── Themes/          Mörkt tema
 └── Views/           Översikt, analys, en generisk sektionsvy, rapport, om
+installer/            Inno Setup-skript för installationsfilen
+web/                  Nedladdningssidan på rolfit.se (mall + byggskript)
 ```
 
 ## Bygge och release
 
 Varje push till `main` byggs automatiskt av GitHub Actions, som också skapar installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
 
-**Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv i `CHANGELOG.md` och pusha. Då skapas automatiskt en release `vX.Y.Z` med installationsfilen. Pushar du utan att höja versionen ersätts installationsfilen i den befintliga releasen.
+**Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv ett avsnitt `## [X.Y.Z] – ÅÅÅÅ-MM-DD` i `CHANGELOG.md` och pusha till `main`. Då händer automatiskt (samma upplägg som CaptureScreen och Looper2):
+
+1. En release `vX.Y.Z` skapas med installationsfilen. Ändringarna ur `CHANGELOG.md` blir releasens text.
+2. `web/build_page.py` bygger nedladdningssidan (`index.html`), `version.json` och ikonen.
+3. Filerna laddas upp med FTPS till **rolfit.se/program/pcinfo/** – installationsfilen först och `version.json` sist, så att ingen dator ser en version som inte finns ännu.
+4. Programmet hittar den nya versionen via `https://rolfit.se/program/pcinfo/version.json` (reserv: senaste releasen på GitHub).
+
+**Kodsignering (valfritt):** lägg certifikatet som hemligheter, så signeras `PcInfo.exe` och installationsfilen vid varje bygge och SmartScreen slutar varna när certifikatet har fått rykte. Hemligheterna är `SIGN_PFX_BASE64` (pfx-filen kodad i Base64, t.ex. `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) och `SIGN_PFX_PASSWORD`. Utan dem byggs allt osignerat som tidigare.
+
+Pushar du utan att höja versionen ersätts filerna för den befintliga versionen. Ett gammalt bygge som körs om publicerar aldrig en äldre version.
+
+FTP-uppgifterna ligger som hemligheter i repot (*Settings → Secrets and variables → Actions*): `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER` och `ROLFIT_FTP_PASSWORD`. Mappen på servern är `public_html/program/pcinfo` och kan ändras med variabeln `ROLFIT_FTP_DIR_PCINFO`. Saknas hemligheterna hoppas uppladdningen över och filerna finns i stället som `rolfit-pcinfo.zip` på releasen.
 
 ## Licenser
 
