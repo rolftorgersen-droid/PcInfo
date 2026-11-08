@@ -82,7 +82,8 @@ Varje push till `main` byggs automatiskt av GitHub Actions, som också skapar in
 1. En release `vX.Y.Z` skapas med installationsfilen. Ändringarna ur `CHANGELOG.md` blir releasens text.
 2. `web/build_page.py` bygger nedladdningssidan (`index.html`), `version.json` och ikonen.
 3. Filerna laddas upp med FTPS till **rolfit.se/program/pcinfo/** – installationsfilen först och `version.json` sist, så att ingen dator ser en version som inte finns ännu.
-4. Programmet hittar den nya versionen via `https://rolfit.se/program/pcinfo/version.json` (reserv: senaste releasen på GitHub).
+4. Kortet på programsidan **rolfit.se/program/** läggs till eller uppdateras. Bygget hämtar sidan från servern, sätter in kortet i bokstavsordning (text och ikon från [`web/card.json`](web/card.json), skript [`web/program_card.py`](web/program_card.py)) och laddar upp den igen. Andra programs kort lämnas orörda, och sidan före och efter sparas som byggfil i 30 dagar.
+5. Programmet hittar den nya versionen via `https://rolfit.se/program/pcinfo/version.json` (reserv: senaste releasen på GitHub).
 
 **Kodsignering (valfritt):** lägg certifikatet som hemligheter, så signeras `PcInfo.exe` och installationsfilen vid varje bygge och SmartScreen slutar varna när certifikatet har fått rykte. Hemligheterna är `SIGN_PFX_BASE64` (pfx-filen kodad i Base64, t.ex. `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) och `SIGN_PFX_PASSWORD`. Utan dem byggs allt osignerat som tidigare.
 
