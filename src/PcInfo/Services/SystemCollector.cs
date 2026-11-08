@@ -335,7 +335,7 @@ public static class SystemCollector
     private static Dictionary<string, long> ReadGpuMemoryFromRegistry()
     {
         var result = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        const string cls = @"SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+        const string cls = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
         try
         {
             using var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);

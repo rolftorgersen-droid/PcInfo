@@ -41,6 +41,7 @@ public partial class MainWindow : Window
             await ReportStore.RefreshAsync();
         };
         Navigate("overview");
+        StartUpdateChecks();
     }
 
     /// <summary>Byter flik, t.ex. när man klickar på ett kort på översikten.</summary>
@@ -101,6 +102,108 @@ public partial class MainWindow : Window
             if (child is DependencyObject d)
                 foreach (var x in FindNavButtons(d)) yield return x;
         }
+    }
+
+    // ----- Uppdateringar (samma lösning som i CaptureScreen och Looper2) -----
+
+    private readonly System.Windows.Threading.DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(12) };
+    private UpdateInfo? _update;
+    private bool _installing;
+
+    private void StartUpdateChecks()
+    {
+        Updater.RemoveDownloads();
+        _updateTimer.Tick += (_, _) => _ = CheckForUpdateAsync(manual: false);
+        _updateTimer.Start();
+        // Lite efter starten, så att insamlingen hinner bli klar först.
+        var first = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        first.Tick += (_, _) =>
+        {
+            first.Stop();
+            _ = CheckForUpdateAsync(manual: false);
+        };
+        first.Start();
+    }
+
+    /// <summary>
+    /// Letar efter en ny version. Automatiskt: tyst om inget hittas eller något går fel, och visar bara
+    /// en rad överst i fönstret. Manuellt: returnerar ett svar att visa.
+    /// </summary>
+    public async Task<string> CheckForUpdateAsync(bool manual)
+    {
+        var settings = AppSettings.Current;
+        if (!manual && !settings.CheckForUpdates) return "";
+        if (_installing) return "En uppdatering installeras redan.";
+        try
+        {
+            var info = await Updater.CheckAsync();
+            if (info is null) return $"Du har den senaste versionen ({AppInfo.Version}).";
+            if (!manual && info.Version == settings.SkippedVersion) return "";
+            _update = info;
+            UpdateHeading.Text = $"Ny version av PcInfo: {info.Version}  (du har {AppInfo.Version})";
+            var firstLine = info.Notes.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .FirstOrDefault(l => !l.StartsWith('#')) ?? "";
+            UpdateText.Text = firstLine.Length > 0
+                ? firstLine.TrimStart('-', ' ').Replace("**", "")
+                : "Installeras på någon minut. Inställningarna finns kvar.";
+            UpdateButtons.IsEnabled = true;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+            UpdateBar.Visibility = Visibility.Visible;
+            return $"Version {info.Version} finns. Klicka på Installera nu överst i fönstret.";
+        }
+        catch (Exception ex)
+        {
+            return "Det gick inte att leta efter uppdateringar just nu.\n" + ex.Message;
+        }
+    }
+
+    private async void UpdateInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update is not { } info || _installing) return;
+        var msg = $"PcInfo {info.Version} laddas ner och installeras. Programmet stängs en kort stund och startar sedan igen.\n\n" +
+                  "Inställningarna finns kvar. Sparade rapporter påverkas inte.\n\nVill du fortsätta?";
+        if (MessageBox.Show(this, msg, AppInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        _installing = true;
+        UpdateButtons.IsEnabled = false;
+        UpdateProgress.Value = 0;
+        UpdateProgress.Visibility = Visibility.Visible;
+        UpdateText.Text = $"Laddar ner PcInfo {info.Version} …";
+        try
+        {
+            var file = await Updater.DownloadAsync(info, new Progress<(double Fraction, string Text)>(p =>
+            {
+                UpdateProgress.Value = p.Fraction;
+                UpdateText.Text = p.Text;
+            }), CancellationToken.None);
+
+            UpdateText.Text = "Installerar … programmet startar igen om en stund.";
+            Updater.InstallAndExit(file);
+        }
+        catch (Exception ex)
+        {
+            _installing = false;
+            UpdateButtons.IsEnabled = true;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+            UpdateText.Text = "Uppdateringen misslyckades.";
+            MessageBox.Show(this, "Uppdateringen kunde inte laddas ner eller installeras.\n\n" + ex.Message, AppInfo.Name,
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void UpdateNotes_Click(object sender, RoutedEventArgs e) =>
+        Infrastructure.Ui.OpenFile(_update?.PageUrl is { Length: > 0 } url ? url : AppInfo.DownloadPage);
+
+    private void UpdateLater_Click(object sender, RoutedEventArgs e) => UpdateBar.Visibility = Visibility.Collapsed;
+
+    private void UpdateSkip_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update is not null)
+        {
+            AppSettings.Current.SkippedVersion = _update.Version;
+            AppSettings.Current.Save();
+        }
+        UpdateBar.Visibility = Visibility.Collapsed;
     }
 
     // ----- Mörk titelrad i Windows 10 (20H1+) och Windows 11 -----

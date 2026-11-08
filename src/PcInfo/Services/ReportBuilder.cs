@@ -87,10 +87,20 @@ public static class ReportBuilder
             .Add("Inloggad användare", m.UserName)
             .Add("Domän / arbetsgrupp", m.Domain));
 
+        var support = Analyzer.WindowsSupport(m);
         var lastUpdateMark = m.LastUpdate is { } lu ? (DateTime.Now - lu).TotalDays > 90 ? Severity.Critical : (DateTime.Now - lu).TotalDays > 45 ? Severity.Warning : (Severity?)null : null;
         s.Groups.Add(new InfoGroup("Windows")
-            .Add("Utgåva", m.OsName, m.BuildNumber is > 0 and < 22000 ? Severity.Critical : null)
-            .Add("Version", m.OsDisplayVersion)
+            .Add("Utgåva", m.OsName)
+            .Add("Version", m.OsDisplayVersion, support.Status switch
+            {
+                Analyzer.SupportStatus.Ended => Severity.Critical,
+                Analyzer.SupportStatus.EndingSoon => Severity.Warning,
+                Analyzer.SupportStatus.Supported => Severity.Good,
+                _ => null,
+            })
+            .Add("Säkerhetsuppdateringar", support.End is { } end
+                ? support.Status == Analyzer.SupportStatus.Ended ? $"Upphörde {Format.Date(end)}" : $"Till {Format.Date(end)}"
+                : "")
             .Add("Build", m.BuildNumber > 0 ? $"{m.BuildNumber}.{m.Ubr}" : "")
             .Add("Arkitektur", m.OsArchitecture)
             .Add("Språk", m.OsLanguage)

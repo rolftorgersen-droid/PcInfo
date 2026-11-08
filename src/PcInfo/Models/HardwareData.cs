@@ -41,7 +41,18 @@ public sealed class MachineData
 
     public List<string> StartupItems { get; } = [];
 
-    public bool IsWindows11 => BuildNumber >= 22000;
+    /// <summary>Windows Server (har egen livscykel och ska inte bedömas som Windows 10/11).</summary>
+    public bool IsServer =>
+        OsEdition.StartsWith("Server", StringComparison.OrdinalIgnoreCase) || OsName.Contains("Server", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Windows 10 LTSC/LTSB (EnterpriseS, IoTEnterpriseS) – lång support, inga funktionsuppdateringar.</summary>
+    public bool IsLtsc => OsEdition.Contains("EnterpriseS", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Enterprise- och Education-utgåvor har 36 månaders support per Windows 11-version (Home/Pro 24).</summary>
+    public bool IsEnterpriseOrEducation =>
+        OsEdition.Contains("Enterprise", StringComparison.OrdinalIgnoreCase) || OsEdition.Contains("Education", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsWindows11 => BuildNumber >= 22000 && !IsServer;
 }
 
 public sealed class CpuData

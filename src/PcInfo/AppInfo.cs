@@ -9,6 +9,11 @@ public static class AppInfo
 
     public static string Name => "PcInfo";
 
+    public static string RepoUrl => "https://github.com/rolftorgersen-droid/PcInfo";
+
+    /// <summary>Nedladdningssidan på rolfit.se.</summary>
+    public const string DownloadPage = "https://rolfit.se/program/pcinfo/";
+
     /// <summary>T.ex. "1.0.0" eller "1.1.0-beta".</summary>
     public static string Version { get; } = ReadVersion();
 
@@ -24,6 +29,17 @@ public static class AppInfo
 
     public static string Runtime =>
         System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
+
+    /// <summary>%LocalAppData%\PcInfo – inställningar, ikonfil och nedladdade uppdateringar.</summary>
+    public static string DataFolder
+    {
+        get
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Name);
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+    }
 
     private static string ReadVersion()
     {

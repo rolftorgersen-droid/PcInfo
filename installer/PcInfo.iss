@@ -1,19 +1,20 @@
 ; =====================================================================
 ;  Installationsprogram för PcInfo (Inno Setup 6)
-;  Byggs automatiskt av GitHub Actions. Lokalt:
-;    iscc /DAppVersion=1.0.1 /DSourceDir=..\publish installer\PcInfo.iss
+;  Byggs automatiskt av GitHub Actions. Versionen skickas in med
+;  /DAppVersion=x.y.z och läses från Directory.Build.props. Lokalt:
+;    iscc /DAppVersion=1.1.0 /DPublishDir=..\publish installer\PcInfo.iss
 ; =====================================================================
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#ifndef SourceDir
-  #define SourceDir "..\publish"
+#ifndef PublishDir
+  #define PublishDir "..\publish"
 #endif
 
 #define AppName "PcInfo"
 #define AppPublisher "Rolf Torgersen"
-#define AppUrl "https://github.com/rolftorgersen-droid/PcInfo"
+#define AppUrl "https://rolfit.se/program/pcinfo/"
 #define AppExe "PcInfo.exe"
 
 [Setup]
@@ -24,16 +25,21 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppUrl}
-AppSupportURL={#AppUrl}/issues
-AppUpdatesURL={#AppUrl}/releases
+AppSupportURL={#AppUrl}
+AppUpdatesURL={#AppUrl}
 VersionInfoVersion={#AppVersion}
+VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} installationsprogram
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
-; Installera för alla användare (kräver admin) eller bara för mig – användaren väljer.
-PrivilegesRequired=admin
+; Installeras för den egna användaren – inga administratörsrättigheter behövs (samma som CaptureScreen och Looper2).
+; Den som vill kan välja "för alla användare" i guiden.
+PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+; Vid uppdatering installeras programmet på samma ställe och för samma användare som förra gången.
+UsePreviousPrivileges=yes
+UsePreviousAppDir=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -51,21 +57,35 @@ CloseApplications=yes
 RestartApplications=no
 
 [Languages]
+; Svenska följer med Inno Setup sedan version 6.3 (annars hämtas filen vid bygget).
+#ifexist "Swedish.isl"
+Name: "swedish"; MessagesFile: "Swedish.isl"
+#elif FileExists(AddBackslash(CompilerPath) + "Languages\Swedish.isl")
 Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"
+#else
+Name: "english"; MessagesFile: "compiler:Default.isl"
+#endif
+
+[CustomMessages]
+DesktopIcon=Skapa en genväg på skrivbordet
+Shortcuts=Genvägar:
+LaunchApp=Starta PcInfo nu
 
 [Tasks]
-Name: "desktopicon"; Description: "Skapa en genväg på skrivbordet"; GroupDescription: "Genvägar:"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:Shortcuts}"
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Systeminformation och förbättringstips"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Starta {#AppName} nu"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+; Uppdatering inifrån programmet (tyst installation): starta PcInfo igen när den är klar.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallDelete]
-; Ikonfilen som programmet sparar för aktivitetsfältet.
+; Inställningar, ikonfil och nedladdade uppdateringar. Sparade rapporter lämnas kvar.
 Type: filesandordirs; Name: "{localappdata}\{#AppName}"

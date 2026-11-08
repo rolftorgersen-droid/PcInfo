@@ -18,11 +18,23 @@
                     <TextBlock x:Name="RuntimeText" Text="" Style="{StaticResource Muted}" Margin="0,10,0,0" />
                     <TextBlock x:Name="CopyrightText" Text="" Style="{StaticResource Muted}" Margin="0,2,0,0" />
                     <TextBlock Margin="0,14,0,0">
-                        <Hyperlink NavigateUri="https://github.com/rolftorgersen-droid/PcInfo" RequestNavigate="Link_RequestNavigate"
+                        <Hyperlink NavigateUri="https://rolfit.se/program/pcinfo/" RequestNavigate="Link_RequestNavigate"
                                    Foreground="{StaticResource AccentBrush}">
-                            github.com/rolftorgersen-droid/PcInfo
+                            rolfit.se/program/pcinfo
                         </Hyperlink>
                     </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Uppdateringar" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="UpdatesBox" Content="Sök efter nya versioner automatiskt (vid start och var tolfte timme)"
+                              Checked="UpdatesBox_Changed" Unchecked="UpdatesBox_Changed" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button x:Name="CheckNowButton" Content="Sök efter uppdatering nu" Click="CheckNow_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="UpdateResult" Style="{StaticResource Muted}" Margin="0,10,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </Border>
 
@@ -47,7 +59,7 @@
             <TextBlock Text="Integritet" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <Border Style="{StaticResource Card}">
                 <TextBlock Style="{StaticResource Muted}" FontSize="13"
-                           Text="PcInfo läser bara information lokalt på datorn. Ingenting skickas över internet. Rapporterna sparas där du själv väljer." />
+                           Text="PcInfo läser bara information lokalt på datorn, och uppgifterna om datorn skickas aldrig någonstans. Rapporterna sparas där du själv väljer. Det enda programmet hämtar från internet är versionsfilen på rolfit.se, för att se om det finns en ny version – det kan stängas av ovan." />
             </Border>
 
             <TextBlock Text="Tredjepartskomponenter" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
