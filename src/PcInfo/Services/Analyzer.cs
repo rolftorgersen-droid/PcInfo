@@ -259,7 +259,7 @@ public static class Analyzer
         foreach (var d in r.Disks)
         {
             if (!d.IsHealthy)
-                f.Add(new(Severity.Critical, cat, $"Disken \"{d.Name}\" rapporterar problem",
+                f.Add(new(d.HealthWarning ? Severity.Warning : Severity.Critical, cat, $"Disken \"{d.Name}\" rapporterar problem",
                     $"Hälsostatus: {d.Health}. Disken kan vara på väg att gå sönder.",
                     "Säkerhetskopiera viktiga filer omedelbart och planera ett diskbyte."));
             if (d.WearPercent is >= 80)

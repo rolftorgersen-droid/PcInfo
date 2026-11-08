@@ -125,7 +125,18 @@ public static class ReportBuilder
         foreach (var item in m.StartupItems.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
             startup.Add("Program", item);
         if (m.StartupItems.Count == 0) startup.Add("Program", "Inga");
+        foreach (var item in m.RunOnceItems.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+            startup.Add("Körs en gång", item);
         s.Groups.Add(startup);
+
+        if (m.StartupTasks.Count > 0)
+        {
+            var tasks = new InfoGroup("Schemalagda uppgifter vid start",
+                $"{m.StartupTasks.Count} uppgifter startar vid inloggning eller uppstart (syns i Schemaläggaren, inte i Aktivitetshanteraren)");
+            foreach (var t in m.StartupTasks.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+                tasks.Add("Uppgift", t);
+            s.Groups.Add(tasks);
+        }
         return s;
     }
 
@@ -229,7 +240,7 @@ public static class ReportBuilder
                 .Add("Typ", d.MediaType, d.IsSystemDisk && d.IsHdd ? Severity.Critical : null)
                 .Add("Anslutning", d.BusType)
                 .Add("Storlek", Format.DiskSize(d.Size))
-                .Add("Hälsa", d.Health, d.IsHealthy ? Severity.Good : Severity.Critical)
+                .Add("Hälsa", d.Health, !d.HealthKnown ? null : d.IsHealthy ? Severity.Good : d.HealthWarning ? Severity.Warning : Severity.Critical)
                 .Add("Temperatur", d.TemperatureC is { } t ? $"{t} °C" : "", d.TemperatureC is >= 70 ? Severity.Warning : null)
                 .Add("Slitage", d.WearPercent is { } w ? $"{w} %" : "", d.WearPercent is >= 80 ? Severity.Warning : null)
                 .Add("Drifttimmar", d.PowerOnHours is { } h ? $"{h:N0} h".Replace(",", " ") : "")

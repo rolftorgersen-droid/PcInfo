@@ -161,20 +161,29 @@ public static class SystemCollector
     private static void ReadStartup(MachineData m)
     {
         const string run = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+        const string runOnce = @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce";
         const string approved = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved";
 
-        void FromKey(RegistryHive hive, RegistryView view, string approvedSub)
+        // Samma program kan finnas både i registret och i Autostart-mappen – räkna det bara en gång.
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(List<string> list, string name)
+        {
+            name = name.Trim();
+            if (name.Length > 0 && seen.Add(name)) list.Add(name);
+        }
+
+        void FromKey(RegistryHive hive, RegistryView view, string path, string? approvedSub, List<string> target)
         {
             try
             {
                 using var root = RegistryKey.OpenBaseKey(hive, view);
-                using var key = root.OpenSubKey(run);
+                using var key = root.OpenSubKey(path);
                 if (key is null) return;
                 foreach (var name in key.GetValueNames())
                 {
                     if (string.IsNullOrWhiteSpace(name)) continue;
-                    if (IsDisabled(hive, $@"{approved}\{approvedSub}", name)) continue;
-                    if (!m.StartupItems.Contains(name)) m.StartupItems.Add(name);
+                    if (approvedSub is not null && IsDisabled(hive, $@"{approved}\{approvedSub}", name)) continue;
+                    Add(target, name);
                 }
             }
             catch
@@ -183,9 +192,9 @@ public static class SystemCollector
             }
         }
 
-        FromKey(RegistryHive.CurrentUser, RegistryView.Default, "Run");
-        FromKey(RegistryHive.LocalMachine, RegistryView.Registry64, "Run");
-        FromKey(RegistryHive.LocalMachine, RegistryView.Registry32, "Run32");
+        FromKey(RegistryHive.CurrentUser, RegistryView.Default, run, "Run", m.StartupItems);
+        FromKey(RegistryHive.LocalMachine, RegistryView.Registry64, run, "Run", m.StartupItems);
+        FromKey(RegistryHive.LocalMachine, RegistryView.Registry32, run, "Run32", m.StartupItems);
 
         foreach (var (folder, hive) in new[]
         {
@@ -201,7 +210,7 @@ public static class SystemCollector
                     var fn = System.IO.Path.GetFileName(file);
                     if (fn.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
                     if (IsDisabled(hive, $@"{approved}\StartupFolder", fn)) continue;
-                    m.StartupItems.Add(System.IO.Path.GetFileNameWithoutExtension(file));
+                    Add(m.StartupItems, System.IO.Path.GetFileNameWithoutExtension(file));
                 }
             }
             catch
@@ -209,6 +218,65 @@ public static class SystemCollector
                 // ignoreras
             }
         }
+
+        FromKey(RegistryHive.CurrentUser, RegistryView.Default, runOnce, null, m.RunOnceItems);
+        FromKey(RegistryHive.LocalMachine, RegistryView.Registry64, runOnce, null, m.RunOnceItems);
+        FromKey(RegistryHive.LocalMachine, RegistryView.Registry32, runOnce, null, m.RunOnceItems);
+
+        foreach (var t in ReadStartupTasks())
+            if (seen.Add(t)) m.StartupTasks.Add(t);
+    }
+
+    /// <summary>
+    /// Aktiva schemalagda uppgifter som startar vid inloggning (utlösartyp 9) eller uppstart (8).
+    /// Microsofts egna uppgifter (mappen \Microsoft) hoppas över. Uppgifter som andra användare äger
+    /// syns bara med administratörsrättigheter.
+    /// </summary>
+    private static List<string> ReadStartupTasks()
+    {
+        return Native.RunSta(() =>
+        {
+            var list = new List<string>();
+            var type = Type.GetTypeFromProgID("Schedule.Service");
+            if (type is null) return list;
+            dynamic service = Activator.CreateInstance(type)!;
+            service.Connect();
+
+            void Walk(dynamic folder, int depth)
+            {
+                string path = folder.Path;
+                if (path.StartsWith(@"\Microsoft", StringComparison.OrdinalIgnoreCase) || depth > 6) return;
+                try
+                {
+                    foreach (dynamic task in folder.GetTasks(1)) // 1 = TASK_ENUM_HIDDEN, ta med dolda
+                    {
+                        try
+                        {
+                            if (!(bool)task.Enabled) continue;
+                            bool atStart = false;
+                            foreach (dynamic trigger in task.Definition.Triggers)
+                            {
+                                int kind = trigger.Type;
+                                if ((kind == 8 || kind == 9) && (bool)trigger.Enabled) { atStart = true; break; }
+                            }
+                            if (atStart) list.Add((string)task.Name);
+                        }
+                        catch
+                        {
+                            // Uppgift som inte går att läsa – hoppa över.
+                        }
+                    }
+                    foreach (dynamic sub in folder.GetFolders(0)) Walk((object)sub, depth + 1);
+                }
+                catch
+                {
+                    // Mapp utan behörighet.
+                }
+            }
+
+            Walk((object)service.GetFolder(@"\"), 0);
+            return list;
+        }, timeoutMs: 10000) ?? [];
     }
 
     /// <summary>Aktivitetshanteraren markerar avstängda autostartposter med udda första byte i StartupApproved.</summary>
@@ -222,7 +290,62 @@ public static class SystemCollector
         return o is null ? null : Wmi.Int(o, "LicenseStatus") == 1;
     }
 
+    /// <summary>
+    /// Senaste installerade Windows-uppdatering. Windows Update-historiken är snabbast och mest komplett;
+    /// Win32_QuickFixEngineering används bara som reserv (den är långsam och saknar många uppdateringar).
+    /// </summary>
     private static (DateTime?, string?) ReadLastUpdate()
+    {
+        var fromHistory = ReadUpdateHistory();
+        if (fromHistory.Item1 is not null) return fromHistory;
+        return ReadQuickFixEngineering();
+    }
+
+    /// <summary>
+    /// Uppdateringar som kommer så ofta att de skulle dölja att Windows själv inte uppdateras:
+    /// Defenders definitioner (KB2267602), Defenders plattform (KB4052623) och verktyget för borttagning av skadlig kod (KB890830).
+    /// </summary>
+    private static readonly string[] IgnoredUpdates = ["KB2267602", "KB4052623", "KB890830"];
+
+    private static (DateTime?, string?) ReadUpdateHistory()
+    {
+        var result = Native.RunSta<(DateTime?, string?)>(() =>
+        {
+            var type = Type.GetTypeFromProgID("Microsoft.Update.Session");
+            if (type is null) return (null, null);
+            dynamic session = Activator.CreateInstance(type)!;
+            dynamic searcher = session.CreateUpdateSearcher();
+            int count = searcher.GetTotalHistoryCount();
+            if (count <= 0) return (null, null);
+
+            DateTime? best = null;
+            string? id = null;
+            // Historiken är sorterad med de senaste först – de 300 senaste räcker gott.
+            dynamic history = searcher.QueryHistory(0, Math.Min(count, 300));
+            foreach (dynamic e in history)
+            {
+                try
+                {
+                    // Operation 1 = installation, ResultCode 2/3 = lyckades (med eller utan fel).
+                    if ((int)e.Operation != 1 || (int)e.ResultCode is not (2 or 3)) continue;
+                    string title = e.Title ?? "";
+                    var kb = System.Text.RegularExpressions.Regex.Match(title, @"KB\d{6,8}");
+                    if (!kb.Success || IgnoredUpdates.Contains(kb.Value, StringComparer.OrdinalIgnoreCase)) continue;
+                    DateTime date = ((DateTime)e.Date).ToLocalTime();
+                    if (date > DateTime.Now.AddDays(1)) continue;
+                    if (best is null || date > best) { best = date; id = kb.Value; }
+                }
+                catch
+                {
+                    // Trasig post – hoppa över.
+                }
+            }
+            return (best, id);
+        }, timeoutMs: 20000);
+        return result;
+    }
+
+    private static (DateTime?, string?) ReadQuickFixEngineering()
     {
         DateTime? best = null;
         string? id = null;
@@ -555,7 +678,9 @@ public static class SystemCollector
             };
             var health = Wmi.Int(o, "HealthStatus");
             d.Health = health switch { 0 => "Frisk", 1 => "Varning", 2 => "Ej frisk", _ => "Okänd" };
-            d.IsHealthy = health is 0 or 5;
+            // 0 = frisk, 1 = varning, 2 = ej frisk, 5 = okänd. Andra värden behandlas som okänd.
+            d.IsHealthy = health is not (1 or 2);
+            d.HealthWarning = health == 1;
             d.IsSystemDisk = num == systemDisk;
 
             // Temperatur och slitage kräver oftast administratörsrättigheter.
@@ -592,8 +717,14 @@ public static class SystemCollector
                     Name = Wmi.Str(o, "Model"),
                     Size = Wmi.Long(o, "Size"),
                     BusType = Wmi.Str(o, "InterfaceType"),
-                    Health = Wmi.Str(o, "Status") == "OK" ? "Frisk" : Wmi.Str(o, "Status"),
-                    IsHealthy = Wmi.Str(o, "Status") is "OK" or "",
+                    Health = Wmi.Str(o, "Status") switch
+                    {
+                        "OK" => "Frisk",
+                        "" or "Unknown" => "Okänd",
+                        "Pred Fail" => "Förutspått fel (SMART)",
+                        var x => x,
+                    },
+                    IsHealthy = Wmi.Str(o, "Status") is not ("Pred Fail" or "Error" or "Degraded" or "NonRecover"),
                 });
             }
         }

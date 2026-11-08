@@ -9,7 +9,14 @@ Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.prop
 - **Nytt**: under *Om PcInfo → Uppdateringar* kan kontrollen stängas av, och *Sök efter uppdatering nu* letar direkt.
 - **Förbättrat**: bedömningen av Windows-versionen följer Microsofts livscykel per version och utgåva. Windows 11 24H2 Home/Pro (support slut 13 oktober 2026) och 23H2 visas nu som utan säkerhetsuppdateringar, och *Dator & Windows* visar hur länge versionen får uppdateringar. Windows Server och Windows 10 LTSC larmas inte längre felaktigt som "Windows 10 utan support".
 - **Förbättrat**: installationsprogrammet installerar för den egna användaren utan administratörsrättigheter (det går fortfarande att välja alla användare). En befintlig installation uppdateras på samma ställe.
+- **Förbättrat**: *Senaste uppdatering* läses från Windows Update-historiken i stället för listan över snabbkorrigeringar. Den är snabbare och mer komplett, så "Inga uppdateringar på länge" larmar inte längre i onödan. Defenders definitioner räknas inte, eftersom de kommer varje dag även när Windows själv inte uppdateras. Den gamla metoden används fortfarande som reserv.
+- **Förbättrat**: autostart räknar inte samma program två gånger när det finns både i registret och i Autostart-mappen. Program som körs en gång vid nästa inloggning (*RunOnce*) visas, och schemalagda uppgifter som startar vid inloggning eller uppstart visas i en egen grupp. De räknas inte in i varningen för många autostartprogram, eftersom Aktivitetshanteraren inte visar dem.
+- **Förbättrat**: om insamlingen misslyckas visas ett tydligt meddelande med möjlighet att försöka igen, i stället för ett allmänt fel och en tom översikt.
+- **Förbättrat**: *Spara PDF/Word* öppnar mappen där du sparade senast.
+- **Rättat**: en disk med okänd hälsostatus visades som "Frisk" i grönt, och vissa okända värden gav felaktigt larmet "Disken rapporterar problem". Nu visas okänd status neutralt, *Varning* ger en varning och *Ej frisk* eller förutspått SMART-fel ger ett allvarligt larm.
 - **Rättat**: grafikminnet lästes från `ControlSet001` i registret i stället för den aktiva kontrolluppsättningen.
+- **Bygget**: NuGet-paketen är låsta till exakta versioner (QuestPDF 2025.12.4, Open XML SDK 3.5.1, System.Management 10.0.14), så att varje bygge blir likadant.
+- **Bygget**: programmet och installationsfilen kodsigneras automatiskt om hemligheterna `SIGN_PFX_BASE64` och `SIGN_PFX_PASSWORD` finns.
 - **Bygget**: filerna läggs upp på rolfit.se automatiskt. Ett gammalt bygge som körs om publicerar aldrig en äldre version, och varje bygge visar en sammanfattning med version och vad som publicerades.
 
 ## [1.0.1] – 2026-10-26

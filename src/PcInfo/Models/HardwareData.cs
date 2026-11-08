@@ -39,7 +39,14 @@ public sealed class MachineData
     public string FirmwareType { get; set; } = "";
     public bool? SecureBoot { get; set; }
 
+    /// <summary>Program som startar med Windows (Run-nycklar och Autostart-mappar) – samma som Aktivitetshanterarens lista.</summary>
     public List<string> StartupItems { get; } = [];
+
+    /// <summary>Program som körs en gång vid nästa inloggning (RunOnce).</summary>
+    public List<string> RunOnceItems { get; } = [];
+
+    /// <summary>Schemalagda uppgifter (utanför Microsofts egna) som startar vid inloggning eller uppstart.</summary>
+    public List<string> StartupTasks { get; } = [];
 
     /// <summary>Windows Server (har egen livscykel och ska inte bedömas som Windows 10/11).</summary>
     public bool IsServer =>
@@ -127,7 +134,12 @@ public sealed class DiskData
     public string MediaType { get; set; } = "";
     public string BusType { get; set; } = "";
     public string Health { get; set; } = "";
+    /// <summary>Falskt bara när Windows rapporterar Varning eller Ej frisk – okänd status räknas inte som fel.</summary>
     public bool IsHealthy { get; set; } = true;
+    /// <summary>Windows rapporterar Varning (inte Ej frisk).</summary>
+    public bool HealthWarning { get; set; }
+    /// <summary>Hälsan är känd (Frisk, Varning eller Ej frisk).</summary>
+    public bool HealthKnown => Health is not ("" or "Okänd");
     public string Firmware { get; set; } = "";
     public long Size { get; set; }
     public bool IsSystemDisk { get; set; }

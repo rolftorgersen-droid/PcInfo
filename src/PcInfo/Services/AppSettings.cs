@@ -10,6 +10,9 @@ public sealed class AppSettings
 
     public static AppSettings Current { get; } = Load();
 
+    /// <summary>Mappen där en rapport sparades senast (tom = Dokument).</summary>
+    public string ReportFolder { get; set; } = "";
+
     /// <summary>Leta efter nya versioner vid start och var tolfte timme.</summary>
     public bool CheckForUpdates { get; set; } = true;
     /// <summary>Egen adress till versionsfilen (tom = rolfit.se).</summary>

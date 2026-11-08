@@ -84,6 +84,8 @@ Varje push till `main` byggs automatiskt av GitHub Actions, som också skapar in
 3. Filerna laddas upp med FTPS till **rolfit.se/program/pcinfo/** – installationsfilen först och `version.json` sist, så att ingen dator ser en version som inte finns ännu.
 4. Programmet hittar den nya versionen via `https://rolfit.se/program/pcinfo/version.json` (reserv: senaste releasen på GitHub).
 
+**Kodsignering (valfritt):** lägg certifikatet som hemligheter, så signeras `PcInfo.exe` och installationsfilen vid varje bygge och SmartScreen slutar varna när certifikatet har fått rykte. Hemligheterna är `SIGN_PFX_BASE64` (pfx-filen kodad i Base64, t.ex. `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) och `SIGN_PFX_PASSWORD`. Utan dem byggs allt osignerat som tidigare.
+
 Pushar du utan att höja versionen ersätts filerna för den befintliga versionen. Ett gammalt bygge som körs om publicerar aldrig en äldre version.
 
 FTP-uppgifterna ligger som hemligheter i repot (*Settings → Secrets and variables → Actions*): `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER` och `ROLFIT_FTP_PASSWORD`. Mappen på servern är `public_html/program/pcinfo` och kan ändras med variabeln `ROLFIT_FTP_DIR_PCINFO`. Saknas hemligheterna hoppas uppladdningen över och filerna finns i stället som `rolfit-pcinfo.zip` på releasen.

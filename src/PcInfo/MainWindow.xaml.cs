@@ -33,6 +33,7 @@ public partial class MainWindow : Window
 
         ReportStore.BusyChanged += OnBusyChanged;
         ReportStore.Changed += OnReportChanged;
+        ReportStore.Failed += OnReportFailed;
 
         Loaded += async (_, _) =>
         {
@@ -55,6 +56,17 @@ public partial class MainWindow : Window
     {
         BusyOverlay.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         if (text.Length > 0) BusyText.Text = text;
+    }
+
+    private void OnReportFailed(string message)
+    {
+        var text = ReportStore.Current is null
+            ? "Informationen om datorn kunde inte samlas in."
+            : "Informationen kunde inte uppdateras. Den förra insamlingen visas fortfarande.";
+        var answer = MessageBox.Show(this, $"{text}\n\n{message}\n\nVill du försöka igen?",
+            AppInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer == MessageBoxResult.Yes)
+            Dispatcher.BeginInvoke(() => _ = ReportStore.RefreshAsync());
     }
 
     private void OnReportChanged()
