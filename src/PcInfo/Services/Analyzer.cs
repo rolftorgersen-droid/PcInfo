@@ -194,18 +194,22 @@ public static class Analyzer
         var mem = r.Memory;
         const string cat = "Minne";
         if (mem.Total == 0) return;
-        var gb = Math.Round(mem.Total / Gb);
+        // Bedöm det installerade minnet, inte det Windows kan använda (16 GB installerat = ca 15,5 GB användbart).
+        var installed = mem.Installed;
+        var gb = Math.Round(installed / Gb);
+        var ramText = Format.Bytes(installed) + " RAM"
+            + (installed - mem.Total > 0.25 * Gb ? $" ({Format.Bytes(mem.Total)} användbart)" : "");
 
         if (gb < 8)
             f.Add(new(Severity.Critical, cat, "För lite arbetsminne",
-                $"Datorn har {Format.Bytes(mem.Total)} RAM. Windows 11 med webbläsare och vanliga program behöver minst 8 GB.",
+                $"Datorn har {ramText}. Windows 11 med webbläsare och vanliga program behöver minst 8 GB.",
                 "Uppgradera till 16 GB om datorn har lediga minnesplatser eller utbytbara moduler."));
         else if (gb < 16)
             f.Add(new(Severity.Info, cat, "Arbetsminnet räcker för grundläggande användning",
-                $"{Format.Bytes(mem.Total)} RAM. 16 GB ger bättre marginal för många flikar, foto och spel.",
+                $"{ramText}. 16 GB ger bättre marginal för många flikar, foto och spel.",
                 "Överväg 16 GB vid behov."));
         else
-            f.Add(new(Severity.Good, cat, "Gott om arbetsminne", $"{Format.Bytes(mem.Total)} RAM."));
+            f.Add(new(Severity.Good, cat, "Gott om arbetsminne", $"{ramText}."));
 
         if (mem.UsedPercent > 85)
             f.Add(new(Severity.Warning, cat, "Minnet är nästan fullt",

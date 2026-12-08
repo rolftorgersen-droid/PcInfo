@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.1.1] – 2026-12-08
+
+- **Rättat**: en dator med 16 GB RAM fick tipset "Överväg 16 GB", eftersom Windows bara kan använda ungefär 15,5 GB av det installerade minnet. Nu bedöms det installerade minnet (summan av minnesmodulerna).
+- **Förbättrat**: sidan *Minne* visar både *Installerat* och *Användbart* minne, och översikten visar det installerade minnet.
+
 ## [1.1.0] – 2026-11-08
 
 - **Nytt**: **automatiska uppdateringar**, samma lösning som i CaptureScreen och Looper2. PcInfo letar efter en ny version när programmet startar och därefter var tolfte timme. Finns en ny version visas en rad överst i fönstret med *Installera nu*, *Nyheter*, *Senare* och *Hoppa över*. *Installera nu* laddar ner installationsfilen, installerar den tyst och startar programmet igen.

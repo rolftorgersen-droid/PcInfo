@@ -45,7 +45,7 @@ public static class ReportBuilder
         var mods = r.Memory.Modules.Where(x => x.Capacity > 0).ToList();
         var memType = mods.Select(x => x.Type).FirstOrDefault(t => t.Length > 0) ?? "";
         var memSpeed = mods.Select(x => x.ConfiguredSpeed > 0 ? x.ConfiguredSpeed : x.Speed).DefaultIfEmpty(0).Max();
-        list.Add(new("ram", "Minne", Format.Bytes(r.Memory.Total),
+        list.Add(new("ram", "Minne", Format.Bytes(r.Memory.Installed),
             Join(" · ", memType, memSpeed > 0 ? $"{memSpeed} MT/s" : "", $"{Format.Percent(r.Memory.UsedPercent)} används")));
 
         var total = r.Disks.Sum(d => d.Size);
@@ -202,7 +202,8 @@ public static class ReportBuilder
         var mods = mem.Modules.Where(x => x.Capacity > 0).ToList();
 
         var overview = new InfoGroup("Översikt")
-            .Add("Totalt", Format.Bytes(mem.Total), mem.Total > 0 && mem.Total < 7.5 * 1024 * 1024 * 1024 ? Severity.Critical : null)
+            .Add("Installerat", Format.Bytes(mem.Installed), mem.Installed > 0 && mem.Installed < 7.5 * 1024 * 1024 * 1024 ? Severity.Critical : null)
+            .Add("Användbart", Format.Bytes(mem.Total))
             .Add("Används", Format.Bytes(mem.Total - mem.Available))
             .Add("Tillgängligt", Format.Bytes(mem.Available))
             .Add("Allokerat (inkl. växlingsfil)", mem.CommitLimit > 0 ? $"{Format.Bytes(mem.CommitTotal)} av {Format.Bytes(mem.CommitLimit)}" : "")

@@ -125,6 +125,22 @@ public sealed class MemoryData
     public List<MemoryModule> Modules { get; } = [];
 
     public double UsedPercent => Total > 0 ? 100.0 * (Total - Available) / Total : 0;
+
+    /// <summary>
+    /// Installerat minne = summan av modulerna. <see cref="Total"/> är det Windows kan använda, som är
+    /// lite mindre (en del reserveras för t.ex. integrerad grafik): 16 GB installerat visas ofta som 15,5 GB.
+    /// Saknas moduluppgifter avrundas <see cref="Total"/> uppåt till hela GB.
+    /// </summary>
+    public long Installed
+    {
+        get
+        {
+            var sum = Modules.Where(m => m.Capacity > 0).Sum(m => m.Capacity);
+            if (sum > 0) return sum;
+            const long gb = 1024L * 1024 * 1024;
+            return Total > 0 ? (long)Math.Ceiling((double)Total / gb) * gb : 0;
+        }
+    }
 }
 
 public sealed class DiskData
