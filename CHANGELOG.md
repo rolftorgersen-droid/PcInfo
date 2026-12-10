@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.2.0] – 2026-12-10
+
+- **Nytt**: kontroll av **blåskärmar** och **oväntade avstängningar** de senaste 30 dagarna, med tips om vad som kan ligga bakom. Visas under *Dator & Windows › Stabilitet*.
+- **Nytt**: **enheter med problem** – samma som de gula trianglarna i Enhetshanteraren – visas med orsaken i klartext (t.ex. "Drivrutin saknas") och ger en varning. Enheter du själv har inaktiverat räknas inte som fel.
+- **Nytt**: **Minnesintegritet (Kärnisolering)** visas under *Säkerhet*, med tips om hur den slås på om den är avstängd.
+- **Förbättrat**: processorbelastningen mäts under en sekund innan insamlingen börjar och utan PcInfo själv. Tidigare kunde en tillfällig topp ge ett felaktigt "Hög processorbelastning".
+
 ## [1.1.1] – 2026-12-08
 
 - **Rättat**: en dator med 16 GB RAM fick tipset "Överväg 16 GB", eftersom Windows bara kan använda ungefär 15,5 GB av det installerade minnet. Nu bedöms det installerade minnet (summan av minnesmodulerna).
