@@ -18,6 +18,10 @@ public static class SystemCollector
     {
         var raw = new RawData { Collected = DateTime.Now };
 
+        // Mät belastningen först, innan insamlingen själv belastar datorn (WMI m.m.).
+        progress?.Report("Mäter processorbelastning…");
+        var cpuLoad = await Task.Run(() => Native.MeasureCpuLoad());
+
         // Långsamma delar körs parallellt.
         var machineTask = Task.Run(() => { progress?.Report("Läser Windows och moderkort…"); return CollectMachine(); });
         var cpuTask = Task.Run(() => { progress?.Report("Läser processor…"); return CollectCpu(); });
@@ -30,13 +34,16 @@ public static class SystemCollector
         var batTask = Task.Run(CollectBattery);
         var activationTask = Task.Run(ReadActivation);
         var updateTask = Task.Run(ReadLastUpdate);
+        var stabilityTask = Task.Run(() => { progress?.Report("Kontrollerar stabilitet och enheter…"); return StabilityCollector.Collect(); });
 
-        await Task.WhenAll(machineTask, cpuTask, gpuTask, monitorTask, memTask, diskTask, secTask, netTask, batTask, activationTask, updateTask);
+        await Task.WhenAll(machineTask, cpuTask, gpuTask, monitorTask, memTask, diskTask, secTask, netTask, batTask, activationTask, updateTask, stabilityTask);
 
         raw.Machine = machineTask.Result;
         raw.Machine.Activated = activationTask.Result;
         (raw.Machine.LastUpdate, raw.Machine.LastUpdateId) = updateTask.Result;
         raw.Cpu = cpuTask.Result;
+        if (cpuLoad is not null) raw.Cpu.LoadPercent = cpuLoad;
+        raw.Stability = stabilityTask.Result;
         raw.Gpus = gpuTask.Result;
         raw.Monitors = monitorTask.Result;
         raw.Memory = memTask.Result;
@@ -804,6 +811,11 @@ public static class SystemCollector
 
         // BitLocker på systemenheten
         ReadBitLocker(s);
+
+        // Minnesintegritet (Kärnisolering): SecurityServicesRunning innehåller 2 när HVCI körs.
+        var dg = Wmi.First("SELECT SecurityServicesRunning FROM Win32_DeviceGuard", @"root\Microsoft\Windows\DeviceGuard");
+        if (dg is not null)
+            s.MemoryIntegrity = Wmi.Raw(dg, "SecurityServicesRunning") is uint[] running && running.Contains(2u);
         return s;
     }
 

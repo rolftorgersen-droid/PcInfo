@@ -137,6 +137,27 @@ public static class ReportBuilder
                 tasks.Add("Uppgift", t);
             s.Groups.Add(tasks);
         }
+
+        // Stabilitet
+        var st = r.Stability;
+        var stab = new InfoGroup("Stabilitet", $"senaste {StabilityData.Days} dagarna")
+            .Add("Blåskärmar", st.BlueScreens is null ? "Kunde inte läsas"
+                    : st.BlueScreens == 0 ? "Inga" : $"{st.BlueScreens} (senast {Format.DateAndTime(st.LastBlueScreen)})",
+                st.BlueScreens is >= 3 ? Severity.Critical : st.BlueScreens is >= 1 ? Severity.Warning : st.BlueScreens == 0 ? Severity.Good : null)
+            .Add("Oväntade avstängningar", st.UnexpectedShutdowns is null ? "Kunde inte läsas"
+                    : st.UnexpectedShutdowns == 0 ? "Inga" : $"{st.UnexpectedShutdowns} (senast {Format.DateAndTime(st.LastUnexpectedShutdown)})",
+                st.UnexpectedShutdowns is >= 2 ? Severity.Info : null);
+        var broken = st.ProblemDevices.Count(d => !d.IsDisabledByUser);
+        stab.Add("Enheter med problem", broken == 0 ? "Inga" : broken.ToString(), broken > 0 ? Severity.Warning : Severity.Good);
+        s.Groups.Add(stab);
+
+        if (st.ProblemDevices.Count > 0)
+        {
+            var dev = new InfoGroup("Enheter med problem", "samma som gul triangel i Enhetshanteraren");
+            foreach (var d in st.ProblemDevices.OrderBy(d => d.IsDisabledByUser).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase))
+                dev.Add(d.Name, d.Problem, d.IsDisabledByUser ? null : Severity.Warning);
+            s.Groups.Add(dev);
+        }
         return s;
     }
 
@@ -159,7 +180,7 @@ public static class ReportBuilder
         if (c.LoadPercent is { } load)
         {
             g.Usage = load;
-            g.UsageText = $"Belastning {load} %";
+            g.UsageText = $"Belastning {load} % (mätt under 1 s)";
         }
         s.Groups.Add(g);
         return s;
@@ -298,6 +319,7 @@ public static class ReportBuilder
                 sec.TpmPresent == false ? Severity.Warning : sec.TpmVersion == "2.0" ? Severity.Good : null)
             .Add("Secure Boot", Format.YesNo(m.SecureBoot, "På", "Av"), m.SecureBoot == false ? Severity.Warning : m.SecureBoot == true ? Severity.Good : null)
             .Add("BitLocker (systemenhet)", sec.BitLocker.Length > 0 ? sec.BitLocker : "Okänt", sec.BitLockerOn == true ? Severity.Good : null)
+            .Add("Minnesintegritet (Kärnisolering)", Format.YesNo(sec.MemoryIntegrity, "På", "Av"), sec.MemoryIntegrity == true ? Severity.Good : null)
             .Add("Körs som administratör", sec.IsAdmin ? "Ja" : "Nej"));
         return s;
     }

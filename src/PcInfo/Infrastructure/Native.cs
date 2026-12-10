@@ -72,6 +72,39 @@ public static class Native
         return (null, "");
     }
 
+    // ----- Processorbelastning -----
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetSystemTimes(out long idleTime, out long kernelTime, out long userTime);
+
+    /// <summary>
+    /// Mäter processorbelastningen för hela datorn under en kort stund, utan den tid PcInfo själv använder.
+    /// WMI:s LoadPercentage är en ögonblicksbild som ofta visar en tillfällig topp.
+    /// </summary>
+    public static int? MeasureCpuLoad(int milliseconds = 1000)
+    {
+        try
+        {
+            using var self = System.Diagnostics.Process.GetCurrentProcess();
+            if (!GetSystemTimes(out var idle1, out var kernel1, out var user1)) return null;
+            var own1 = self.TotalProcessorTime.Ticks;
+            Thread.Sleep(milliseconds);
+            if (!GetSystemTimes(out var idle2, out var kernel2, out var user2)) return null;
+            self.Refresh();
+            var own2 = self.TotalProcessorTime.Ticks;
+
+            // Kärntiden innehåller vilotiden. Alla värden är i 100 ns-enheter, summerat över alla kärnor.
+            double total = (kernel2 - kernel1) + (user2 - user1);
+            if (total <= 0) return null;
+            double busy = total - (idle2 - idle1) - (own2 - own1);
+            return (int)Math.Round(Math.Clamp(busy / total, 0, 1) * 100);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     // ----- Register -----
 
     public static object? Reg(RegistryHive hive, string path, string name, RegistryView view = RegistryView.Registry64)

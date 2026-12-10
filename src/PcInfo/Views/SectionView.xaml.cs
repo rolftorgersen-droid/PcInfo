@@ -38,7 +38,7 @@ public partial class SectionView : UserControl
     /// <summary>Vilka analyskategorier som visas på vilken sida.</summary>
     private static readonly Dictionary<string, string[]> CategoryMap = new()
     {
-        ["system"] = ["Windows", "Firmware"],
+        ["system"] = ["Windows", "Firmware", "Stabilitet"],
         ["cpu"] = ["Processor"],
         ["gpu"] = ["Grafik"],
         ["ram"] = ["Minne"],

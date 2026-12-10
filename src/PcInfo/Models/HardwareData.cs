@@ -75,6 +75,7 @@ public sealed class CpuData
     public int CurrentMhz { get; set; }
     public long L2Kb { get; set; }
     public long L3Kb { get; set; }
+    /// <summary>Processorbelastning mätt under en sekund innan insamlingen började (PcInfo själv räknas inte).</summary>
     public int? LoadPercent { get; set; }
     public bool? VirtualizationEnabled { get; set; }
 }
@@ -205,6 +206,37 @@ public sealed class SecurityData
     public string TpmVersion { get; set; } = "";
     public string BitLocker { get; set; } = "";
     public bool? BitLockerOn { get; set; }
+
+    /// <summary>Minnesintegritet (HVCI, del av Kärnisolering) körs. Null = okänt.</summary>
+    public bool? MemoryIntegrity { get; set; }
+}
+
+/// <summary>En enhet som Enhetshanteraren visar med gul triangel eller som inaktiverad.</summary>
+public sealed class ProblemDevice
+{
+    public string Name { get; set; } = "";
+    public string DeviceClass { get; set; } = "";
+    public int Code { get; set; }
+    public string Problem { get; set; } = "";
+
+    /// <summary>Kod 22 = användaren har själv inaktiverat enheten – inget fel.</summary>
+    public bool IsDisabledByUser => Code == 22;
+}
+
+/// <summary>Stabilitet: blåskärmar, oväntade avstängningar och enheter med problem.</summary>
+public sealed class StabilityData
+{
+    public const int Days = 30;
+
+    public List<ProblemDevice> ProblemDevices { get; } = [];
+
+    /// <summary>Antal blåskärmar (BugCheck) senaste 30 dagarna. Null = loggen kunde inte läsas.</summary>
+    public int? BlueScreens { get; set; }
+    public DateTime? LastBlueScreen { get; set; }
+
+    /// <summary>Antal oväntade avstängningar (Kernel-Power 41) senaste 30 dagarna – inkluderar blåskärmar.</summary>
+    public int? UnexpectedShutdowns { get; set; }
+    public DateTime? LastUnexpectedShutdown { get; set; }
 }
 
 public sealed class NetworkAdapterData
@@ -248,4 +280,5 @@ public sealed class RawData
     public SecurityData Security { get; set; } = new();
     public List<NetworkAdapterData> Network { get; set; } = [];
     public BatteryData Battery { get; set; } = new();
+    public StabilityData Stability { get; set; } = new();
 }

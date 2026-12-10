@@ -23,6 +23,7 @@ public static class Analyzer
         Firmware(r, f);
         Battery(r, f);
         Network(r, f);
+        Stability(r, f);
 
         return f.OrderByDescending(x => x.Severity == Severity.Good ? -1 : (int)x.Severity).ToList();
     }
@@ -178,9 +179,9 @@ public static class Analyzer
         else if (c.Cores >= 8)
             f.Add(new(Severity.Good, cat, "Kraftfull processor", $"{c.Cores} kärnor och {c.Threads} trådar."));
 
-        if (c.LoadPercent is > 85)
+        if (c.LoadPercent is > 80)
             f.Add(new(Severity.Info, cat, "Hög processorbelastning just nu",
-                $"Processorn var belastad till {c.LoadPercent} % när informationen samlades in.",
+                $"Processorn var belastad till {c.LoadPercent} % (mätt under en sekund innan insamlingen, PcInfo själv inte medräknat).",
                 "Kontrollera i Aktivitetshanteraren vilka program som använder mest processor."));
 
         if (c.VirtualizationEnabled == false)
@@ -368,6 +369,13 @@ public static class Analyzer
                 "Aktivera BitLocker eller Enhetskryptering (Inställningar › Sekretess och säkerhet › Enhetskryptering) om din Windows-utgåva stöder det. Spara återställningsnyckeln säkert."));
         else if (s.BitLockerOn == true)
             f.Add(new(Severity.Good, cat, "Systemdisken är krypterad", "BitLocker skyddar filerna om datorn blir stulen."));
+
+        if (s.MemoryIntegrity == false && r.Machine.IsWindows11)
+            f.Add(new(Severity.Info, cat, "Minnesintegritet är avstängd",
+                "Minnesintegritet (en del av Kärnisolering) hindrar skadlig kod från att ta sig in i Windows kärna via drivrutiner.",
+                "Slå på den i Windows-säkerhet › Enhetssäkerhet › Kärnisolering › Minnesintegritet och starta om. Går den inte att slå på visas vilka gamla drivrutiner som hindrar."));
+        else if (s.MemoryIntegrity == true)
+            f.Add(new(Severity.Good, cat, "Minnesintegritet är påslagen", "Kärnisolering skyddar Windows kärna mot skadliga drivrutiner."));
     }
 
     private static void Firmware(RawData r, List<Finding> f)
@@ -406,6 +414,38 @@ public static class Analyzer
                 "Undvik att ha datorn laddad till 100 % och varm under lång tid – många tillverkare har en laddgräns (t.ex. 80 %) i sitt verktyg."));
         else
             f.Add(new(Severity.Good, cat, "Batteriet är i gott skick", $"{Format.Percent(health)} av ursprunglig kapacitet."));
+    }
+
+    private static void Stability(RawData r, List<Finding> f)
+    {
+        var s = r.Stability;
+        const string cat = "Stabilitet";
+
+        if (s.BlueScreens is { } bsod && bsod >= 1)
+            f.Add(new(bsod >= 3 ? Severity.Critical : Severity.Warning, cat,
+                bsod == 1 ? "Datorn har fått en blåskärm" : $"Datorn har fått {bsod} blåskärmar",
+                $"Senaste {StabilityData.Days} dagarna, senast {Format.DateAndTime(s.LastBlueScreen)}. Blåskärmar beror oftast på en drivrutin, minnet, disken eller överhettning.",
+                "Uppdatera drivrutiner (särskilt grafik och chipset) och BIOS. Kör Windows minnesdiagnostik (skriv mdsched i Start). Felkoden finns i Loggboken › Windows-loggar › System (källa BugCheck)."));
+        else if (s.BlueScreens == 0 && s.UnexpectedShutdowns == 0)
+            f.Add(new(Severity.Good, cat, "Stabil dator", $"Inga blåskärmar eller oväntade avstängningar senaste {StabilityData.Days} dagarna."));
+
+        // Kernel-Power 41 loggas även efter en blåskärm – räkna bara de övriga.
+        var other = (s.UnexpectedShutdowns ?? 0) - (s.BlueScreens ?? 0);
+        if (other >= 2)
+            f.Add(new(Severity.Info, cat, $"Datorn har stängts av oväntat {other} gånger",
+                $"Senaste {StabilityData.Days} dagarna startade Windows om utan att ha stängts av korrekt, senast {Format.DateAndTime(s.LastUnexpectedShutdown)}.",
+                "Det kan bero på strömavbrott, att datorn stängts av med strömknappen eller att den hängt sig. Händer det av sig själv kan det vara överhettning eller nätaggregatet."));
+
+        var broken = s.ProblemDevices.Where(d => !d.IsDisabledByUser).ToList();
+        if (broken.Count > 0)
+        {
+            var names = string.Join(", ", broken.Take(4).Select(d => $"{d.Name} ({d.Problem.ToLowerInvariant()})"));
+            if (broken.Count > 4) names += $" och {broken.Count - 4} till";
+            f.Add(new(Severity.Warning, cat,
+                broken.Count == 1 ? "En enhet fungerar inte som den ska" : $"{broken.Count} enheter fungerar inte som de ska",
+                $"Enhetshanteraren visar problem med: {names}.",
+                "Öppna Enhetshanteraren (högerklicka på Start). Enheter med gul triangel behöver oftast en drivrutin från tillverkaren eller från Windows Update › Avancerade alternativ › Valfria uppdateringar."));
+        }
     }
 
     private static void Network(RawData r, List<Finding> f)
