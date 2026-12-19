@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.3.0] – 2026-12-19
+
+- **Nytt**: nytt utseende, **Mjuk**: ljus pastellbakgrund, halvgenomskinliga kort med mjuk skugga och rundade hörn, och lila markering för vald sida och huvudknappar. Sidomenyn svävar som en rundad panel.
+- **Nytt**: nyckeltalen i översikten ligger i pastellrutor: allvarliga problem i rosa, varningar i aprikos, tips i lila och styrkor i grönt. Klickbara kort lyfter mjukt när du för musen över dem, och sidorna glider in när du byter sida.
+- **Nytt**: under *Om PcInfo → Utseende* väljer du **Mjuk (ljus)** eller **Mörk**. Programmet startar om när du byter. Mjuk är standard, och det mörka utseendet är som tidigare.
+
 ## [1.2.0] – 2026-12-10
 
 - **Nytt**: kontroll av **blåskärmar** och **oväntade avstängningar** de senaste 30 dagarna, med tips om vad som kan ligga bakom. Visas under *Dator & Windows › Stabilitet*.
