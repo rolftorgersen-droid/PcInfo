@@ -344,4 +344,11 @@
     </Style>
     <Thickness x:Key="SidebarInnerMargin">14,18,14,14</Thickness>
 
+    <!-- Rutor för nyckeltal (pastellfärgade i stilen Mjuk, vanliga kort här) -->
+    <Style x:Key="TileLavender" TargetType="Border" BasedOn="{StaticResource ClickCard}" />
+    <Style x:Key="TileBlue" TargetType="Border" BasedOn="{StaticResource ClickCard}" />
+    <Style x:Key="TileMint" TargetType="Border" BasedOn="{StaticResource ClickCard}" />
+    <Style x:Key="TilePink" TargetType="Border" BasedOn="{StaticResource ClickCard}" />
+    <Style x:Key="TileAmber" TargetType="Border" BasedOn="{StaticResource ClickCard}" />
+
 </ResourceDictionary>

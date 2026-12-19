@@ -104,6 +104,7 @@ public partial class MainWindow : Window
             _views[key] = view;
         }
         Host.Content = view;
+        if (App.IsSoftTheme && view is FrameworkElement fe) Infrastructure.SoftMotion.FadeIn(fe);
     }
 
     private static IEnumerable<RadioButton> FindNavButtons(DependencyObject root)

@@ -43,25 +43,25 @@
                 </Border>
 
                 <UniformGrid Grid.Column="2" Columns="2" Rows="2" Margin="-6">
-                    <Border Style="{StaticResource ClickCard}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
+                    <Border Style="{StaticResource TilePink}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
                             <TextBlock Text="ALLVARLIGA PROBLEM" Style="{StaticResource Label}" />
                             <TextBlock x:Name="CritCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource BadBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource ClickCard}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
+                    <Border Style="{StaticResource TileAmber}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
                             <TextBlock Text="VARNINGAR" Style="{StaticResource Label}" />
                             <TextBlock x:Name="WarnCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource WarnBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource ClickCard}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
+                    <Border Style="{StaticResource TileLavender}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
                             <TextBlock Text="TIPS" Style="{StaticResource Label}" />
                             <TextBlock x:Name="InfoCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource ClickCard}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
+                    <Border Style="{StaticResource TileMint}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
                             <TextBlock Text="STYRKOR" Style="{StaticResource Label}" />
                             <TextBlock x:Name="GoodCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource GoodBrush}" Margin="0,4,0,0" />

@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:PcInfo.Infrastructure">
 
     <!-- ============ Färger: stilen "Mjuk" (ljus, pastell, glas) ============ -->
     <Color x:Key="BgColor">#F4F2FB</Color>
@@ -317,21 +318,8 @@
     <!-- Klickbart kort -->
     <Style x:Key="ClickCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Cursor" Value="Hand" />
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E6FFFFFF" />
-                <Setter Property="RenderTransform">
-                    <Setter.Value>
-                        <TranslateTransform Y="-3" />
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect Color="#4C468C" Opacity="0.16" BlurRadius="40" ShadowDepth="12" Direction="270" />
-                    </Setter.Value>
-                </Setter>
-            </Trigger>
-        </Style.Triggers>
+        <!-- Lyfter mjukt när musen är över (Infrastructure/SoftMotion.cs) -->
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
     </Style>
 
     <!-- Märke/etikett -->
@@ -379,5 +367,67 @@
         </Setter>
     </Style>
     <Thickness x:Key="SidebarInnerMargin">12,16,12,12</Thickness>
+
+    <!-- Rutor för nyckeltal i pastell, som i BetterMe. Lyfter mjukt när musen är över. -->
+    <Style x:Key="TileLavender" TargetType="Border" BasedOn="{StaticResource ClickCard}">
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#E6DCFF" Offset="0" />
+                    <GradientStop Color="#E6FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TileBlue" TargetType="Border" BasedOn="{StaticResource ClickCard}">
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#D7E8FF" Offset="0" />
+                    <GradientStop Color="#E6FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TileMint" TargetType="Border" BasedOn="{StaticResource ClickCard}">
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#D9F5E3" Offset="0" />
+                    <GradientStop Color="#E6FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TilePink" TargetType="Border" BasedOn="{StaticResource ClickCard}">
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FFE3EC" Offset="0" />
+                    <GradientStop Color="#E6FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TileAmber" TargetType="Border" BasedOn="{StaticResource ClickCard}">
+        <Setter Property="infra:SoftMotion.HoverLift" Value="True" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FFF0D6" Offset="0" />
+                    <GradientStop Color="#E6FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 </ResourceDictionary>
