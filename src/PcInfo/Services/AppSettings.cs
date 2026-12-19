@@ -20,6 +20,9 @@ public sealed class AppSettings
     /// <summary>Version som användaren valt att hoppa över.</summary>
     public string SkippedVersion { get; set; } = "";
 
+    /// <summary>Utseende: "soft" = stilen Mjuk (ljus, standard), "dark" = mörkt.</summary>
+    public string Theme { get; set; } = "soft";
+
     private static AppSettings Load()
     {
         try

@@ -26,6 +26,18 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Utseende" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="SoftThemeButton" Content="Mjuk (ljus)" Click="ThemeSoft_Click" />
+                        <Button x:Name="DarkThemeButton" Content="Mörk" Margin="8,0,0,0" Click="ThemeDark_Click" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,0"
+                               Text="Mjuk har pastellfärger, glaskort och rundade knappar. Programmet startar om när du byter." />
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Uppdateringar" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>

@@ -3,10 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/Theme.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <!-- Temat (Themes/SoftTheme.xaml eller Themes/Theme.xaml) läggs in i App.OnStartup,
+             beroende på vad som är valt under "Om PcInfo → Utseende". -->
+        <ResourceDictionary />
     </Application.Resources>
 </Application>

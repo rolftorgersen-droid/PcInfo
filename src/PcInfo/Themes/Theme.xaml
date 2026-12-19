@@ -334,4 +334,14 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- ============ Ytor som skiljer sig mellan teman (1.3.0) ============ -->
+    <SolidColorBrush x:Key="WindowBackground" Color="{StaticResource BgColor}" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="#E60B1020" />
+    <Style x:Key="SidebarPanel" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SidebarBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+    <Thickness x:Key="SidebarInnerMargin">14,18,14,14</Thickness>
+
 </ResourceDictionary>

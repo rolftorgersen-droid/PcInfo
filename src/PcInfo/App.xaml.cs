@@ -1,12 +1,21 @@
 using System.Windows;
 using System.Windows.Threading;
+using PcInfo.Services;
 
 namespace PcInfo;
 
 public partial class App : Application
 {
+    /// <summary>True när stilen "Mjuk" (ljus) används, annars det mörka temat.</summary>
+    public static bool IsSoftTheme { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Temat måste läggas in innan huvudfönstret skapas, eftersom vyerna använder StaticResource.
+        IsSoftTheme = AppSettings.Current.Theme != "dark";
+        var theme = IsSoftTheme ? "Themes/SoftTheme.xaml" : "Themes/Theme.xaml";
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/" + theme, UriKind.Absolute) });
+
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandled;
     }
