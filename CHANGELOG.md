@@ -2,7 +2,7 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
-## [1.4.0] – under arbete
+## [1.4.0] – 2026-12-20
 
 - **Nytt**: **knappar som tar dig till rätt ställe.** Tipsen under *Analys & tips* har en knapp som öppnar rätt inställning i Windows – t.ex. *Öppna Windows Update* när en omstart krävs, *Öppna Lagring* när disken är nästan full, *Öppna Windows säkerhet*, *Öppna Enhetshanteraren* och *Öppna Autostart*. PcInfo ändrar ingenting själv.
 - **Nytt**: **jämför med förra gången.** Översikten visar vad som har hänt sedan förra kontrollen: betyget före och efter, vad som har åtgärdats och vad som är nytt. Bara betyg och rubriker sparas, högst 30 kontroller per dator.
