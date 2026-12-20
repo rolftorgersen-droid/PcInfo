@@ -12,13 +12,25 @@ public partial class FindingsView : UserControl
     public sealed record FindingVm(
         Severity Severity, string SeverityText, string Category, string Title,
         string Detail, Visibility DetailVisibility, string Tip, Visibility TipVisibility,
-        Brush Brush, Brush SoftBrush)
+        Brush Brush, Brush SoftBrush, FindingAction? Action)
     {
+        public Visibility ActionVisibility => Action is null ? Visibility.Collapsed : Visibility.Visible;
+        public string ActionText => Action?.Text ?? "";
+
         public static FindingVm From(Finding f) => new(
             f.Severity, Format.SeverityText(f.Severity), f.Category, f.Title,
             f.Detail, f.Detail.Length > 0 ? Visibility.Visible : Visibility.Collapsed,
             f.Tip, f.Tip.Length > 0 ? Visibility.Visible : Visibility.Collapsed,
-            Ui.SeverityBrush(f.Severity), Ui.SeveritySoftBrush(f.Severity));
+            Ui.SeverityBrush(f.Severity), Ui.SeveritySoftBrush(f.Severity), FindingActions.For(f));
+    }
+
+    /// <summary>Knappen på ett tips: öppnar rätt inställning i Windows.</summary>
+    private void Action_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: FindingVm { Action: { } a } }) return;
+        if (!FindingActions.Open(a.Target))
+            MessageBox.Show(Window.GetWindow(this), $"Windows kunde inte öppna {a.Text.Replace("Öppna ", "")} på den här datorn.", "PcInfo",
+                MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     public FindingsView()

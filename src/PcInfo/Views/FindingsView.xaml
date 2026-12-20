@@ -49,6 +49,14 @@
                                             <TextBlock Text="{Binding Tip}" TextWrapping="Wrap" FontSize="13" />
                                         </DockPanel>
                                     </Border>
+                                    <!-- Öppnar rätt ställe i Windows (Services/FindingActions.cs) -->
+                                    <Button HorizontalAlignment="Left" Margin="0,10,0,0" Click="Action_Click" Visibility="{Binding ActionVisibility}"
+                                            ToolTip="Öppnar sidan i Windows där du kan åtgärda det. PcInfo ändrar ingenting själv.">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8A7;" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding ActionText}" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Grid>
                         </Border>

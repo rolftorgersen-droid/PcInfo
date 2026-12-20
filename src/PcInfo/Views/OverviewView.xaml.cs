@@ -12,6 +12,9 @@ public partial class OverviewView : UserControl
 {
     public sealed record SummaryVm(string Key, string Icon, string Label, string Value, string Sub);
 
+    /// <summary>En rad i "Sedan förra kontrollen".</summary>
+    public sealed record ChangeVm(string Icon, string Text, System.Windows.Media.Brush Brush);
+
     public OverviewView()
     {
         InitializeComponent();
@@ -40,9 +43,36 @@ public partial class OverviewView : UserControl
 
         SummaryCards.ItemsSource = r.Summary.Select(s => new SummaryVm(s.Key, IconFor(s.Label), s.Label, s.Value, s.Sub)).ToList();
 
+        RenderComparison(ReportStore.Comparison);
+
         var top = r.Findings.Where(f => f.Severity != Severity.Good).Take(5).Select(FindingsView.FindingVm.From).ToList();
         TopFindings.ItemsSource = top;
         NoProblems.Visibility = top.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>"Sedan förra kontrollen (12 dec 14:03): betyg 72 → 81" och vad som åtgärdats eller tillkommit.</summary>
+    private void RenderComparison(ReportComparison? c)
+    {
+        if (c is null)
+        {
+            CompareCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        CompareCard.Visibility = Visibility.Visible;
+        CompareTitle.Text = $"Sedan förra kontrollen ({Format.DateAndTime(c.PreviousDate)})";
+        CompareScore.Text = c.Change == 0 ? $"Betyg {c.Score} (oförändrat)" : $"Betyg {c.PreviousScore} → {c.Score} ({c.Change:+0;-0})";
+        CompareScore.Foreground = (System.Windows.Media.Brush)FindResource(c.Change > 0 ? "GoodBrush" : c.Change < 0 ? "BadBrush" : "MutedBrush");
+
+        var good = (System.Windows.Media.Brush)FindResource("GoodBrush");
+        var warn = (System.Windows.Media.Brush)FindResource("WarnBrush");
+        var muted = (System.Windows.Media.Brush)FindResource("MutedBrush");
+        var rows = new List<ChangeVm>();
+        rows.AddRange(c.Fixed.Select(f => new ChangeVm("\uE73E", $"Åtgärdat: {f.Title}", good)));
+        rows.AddRange(c.New.Select(f => new ChangeVm("\uE7BA", $"Nytt: {f.Title}", warn)));
+        if (rows.Count == 0)
+            rows.Add(new ChangeVm("\uE946", c.NoChanges ? "Inga ändringar – samma resultat som förra gången." : "Inga problem har åtgärdats eller tillkommit.", muted));
+        CompareList.ItemsSource = rows;
     }
 
     private static string IconFor(string label) => label switch

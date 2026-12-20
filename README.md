@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Version 1.3.0</b> · WPF · .NET 10 · Windows 10/11</p>
+<p align="center"><b>Version 1.4.0</b> · WPF · .NET 10 · Windows 10/11</p>
 
 PcInfo samlar in information om datorn det körs på – processor, grafikkort, minne, lagring, Windows-version, säkerhet med mera – och analyserar resultatet. Programmet pekar ut svagheter och ger konkreta tips på förbättringar. Allt kan sparas som en rapport i **PDF** eller **Word**.
 
@@ -13,8 +13,8 @@ PcInfo samlar in information om datorn det körs på – processor, grafikkort, 
 
 | Flik | Vad den visar |
 |---|---|
-| **Översikt** | Hälsopoäng 0–100, sammanfattning av datorn och de viktigaste förbättringarna. |
-| **Analys & tips** | Alla fynd sorterade efter allvarlighet (allvarligt, varning, tips, styrka) med förslag på åtgärd. |
+| **Översikt** | Hälsopoäng 0–100, sammanfattning av datorn, de viktigaste förbättringarna och vad som har ändrats sedan förra kontrollen. |
+| **Analys & tips** | Alla fynd sorterade efter allvarlighet (allvarligt, varning, tips, styrka) med förslag på åtgärd och en knapp som öppnar rätt inställning i Windows. |
 | **Processor** | Modell, kärnor/trådar, klockfrekvens, cache, belastning och virtualisering. |
 | **Grafik** | Grafikkort, grafikminne, drivrutin och datum, upplösning och skärmar. |
 | **Minne** | Totalt/använt, minnesplatser och varje modul (tillverkare, typ, hastighet). |
@@ -23,6 +23,7 @@ PcInfo samlar in information om datorn det körs på – processor, grafikkort, 
 | **Dator & Windows** | Windows-version och build, aktivering, uppdateringar, drifttid, moderkort, BIOS/UEFI, autostart. |
 | **Säkerhet** | Virusskydd, brandvägg, UAC, TPM, Secure Boot och BitLocker. |
 | **Nätverk** | Aktiva nätverkskort med adresser och länkhastighet. |
+| *Alla sidor* | **Vad betyder det?** förklarar orden på sidan på vanlig svenska. |
 | **Spara rapport** | Spara som PDF eller Word, eller kopiera som text. |
 
 ### Exempel på vad analysen hittar

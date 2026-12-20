@@ -23,6 +23,29 @@
                         ToolTip="Kopiera uppgifterna på den här sidan" />
             </Grid>
 
+            <!-- Vad betyder det? Förklaringar av orden på sidan (Services/Glossary.cs) -->
+            <Border x:Name="GlossaryCard" Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,14">
+                <StackPanel>
+                    <Button x:Name="GlossaryButton" Click="Glossary_Click" HorizontalAlignment="Left" Padding="10,6"
+                            ToolTip="Korta förklaringar av orden på den här sidan">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE897;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GlossaryButtonText" Text="Vad betyder det?" />
+                        </StackPanel>
+                    </Button>
+                    <ItemsControl x:Name="GlossaryList" Margin="4,10,0,2" Visibility="Collapsed">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,4,0,6">
+                                    <TextBlock Text="{Binding Term}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Fynd som hör till den här sidan -->
             <ItemsControl x:Name="Findings" Margin="0,0,0,8">
                 <ItemsControl.ItemTemplate>

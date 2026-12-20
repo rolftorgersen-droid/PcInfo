@@ -35,6 +35,13 @@ public partial class SectionView : UserControl
 
     private readonly string _key;
 
+    private void Glossary_Click(object sender, RoutedEventArgs e)
+    {
+        var show = GlossaryList.Visibility != Visibility.Visible;
+        GlossaryList.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        GlossaryButtonText.Text = show ? "Dölj förklaringarna" : "Vad betyder det?";
+    }
+
     /// <summary>Vilka analyskategorier som visas på vilken sida.</summary>
     private static readonly Dictionary<string, string[]> CategoryMap = new()
     {
@@ -52,6 +59,9 @@ public partial class SectionView : UserControl
     {
         _key = key;
         InitializeComponent();
+        var terms = Glossary.For(key);
+        GlossaryList.ItemsSource = terms;
+        GlossaryCard.Visibility = terms.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         Loaded += (_, _) =>
         {
             ReportStore.Changed -= Render;

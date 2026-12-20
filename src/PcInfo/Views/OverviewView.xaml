@@ -70,6 +70,29 @@
                 </UniformGrid>
             </Grid>
 
+            <!-- Jämfört med förra kontrollen (Services/ReportHistory.cs) -->
+            <Border x:Name="CompareCard" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,14" Visibility="Collapsed">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="CompareScore" DockPanel.Dock="Right" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE81C;" Foreground="{StaticResource AccentBrush}"
+                                   FontSize="17" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock x:Name="CompareTitle" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl x:Name="CompareList" Margin="27,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{Binding Icon}"
+                                               Foreground="{Binding Brush}" FontSize="13" Margin="0,2,8,0" VerticalAlignment="Top" />
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Adminruta -->
             <Border x:Name="AdminCard" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16,12" Visibility="Collapsed">
                 <DockPanel>

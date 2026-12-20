@@ -8,6 +8,9 @@ public static class ReportStore
     private static Task? _running;
 
     public static PcReport? Current { get; private set; }
+
+    /// <summary>Skillnaden mot förra kontrollen (null första gången).</summary>
+    public static ReportComparison? Comparison { get; private set; }
     public static bool IsBusy => _running is { IsCompleted: false };
 
     /// <summary>Anropas på UI-tråden när en ny rapport finns.</summary>
@@ -33,6 +36,8 @@ public static class ReportStore
         {
             var progress = new Progress<string>(msg => BusyChanged?.Invoke(true, msg));
             Current = await ReportBuilder.CreateAsync(progress);
+            var report = Current;
+            Comparison = await Task.Run(() => ReportHistory.CompareAndSave(report));
             Changed?.Invoke();
         }
         catch (Exception ex)
