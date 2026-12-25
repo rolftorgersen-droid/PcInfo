@@ -76,7 +76,7 @@ web/                  Nedladdningssidan på rolfit.se (mall + byggskript)
 
 ## Bygge och release
 
-Bygget i GitHub Actions körs **bara vid släpp**: när en commit på `main` har `[släpp]` i meddelandet. Vanliga ändringar byggs inte utan testas först i Visual Studio. Bygget skapar också installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
+Bygget i GitHub Actions körs **bara vid släpp**: när en commit på `main` har `[släpp]` i meddelandet. Vanliga ändringar kontrolleras automatiskt (arbetsflödet *Kontroll*) men publiceras inte. Bygget skapar också installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
 
 **Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv ett avsnitt `## [X.Y.Z] – ÅÅÅÅ-MM-DD` i `CHANGELOG.md` och pusha till `main` med `[släpp]` i commit-meddelandet. Då händer automatiskt (samma upplägg som CaptureScreen och Looper2):
 
