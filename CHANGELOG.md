@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.4.1] – 2026-12-25
+
+- **Rättat**: beskrivningen på GitHub (README) stämmer nu med hur programmet byggs och släpps. Programmet fungerar som tidigare.
+
 ## [1.4.0] – 2026-12-20
 
 - **Nytt**: **knappar som tar dig till rätt ställe.** Tipsen under *Analys & tips* har en knapp som öppnar rätt inställning i Windows – t.ex. *Öppna Windows Update* när en omstart krävs, *Öppna Lagring* när disken är nästan full, *Öppna Windows säkerhet*, *Öppna Enhetshanteraren* och *Öppna Autostart*. PcInfo ändrar ingenting själv.

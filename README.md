@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Version 1.4.0</b> · WPF · .NET 10 · Windows 10/11</p>
+<p align="center"><b>Version 1.4.1</b> · WPF · .NET 10 · Windows 10/11</p>
 
 PcInfo samlar in information om datorn det körs på – processor, grafikkort, minne, lagring, Windows-version, säkerhet med mera – och analyserar resultatet. Programmet pekar ut svagheter och ger konkreta tips på förbättringar. Allt kan sparas som en rapport i **PDF** eller **Word**.
 
@@ -76,19 +76,19 @@ web/                  Nedladdningssidan på rolfit.se (mall + byggskript)
 
 ## Bygge och release
 
-Varje push till `main` byggs automatiskt av GitHub Actions, som också skapar installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
+Bygget i GitHub Actions körs **bara vid släpp**: när en commit på `main` har `[släpp]` i meddelandet. Vanliga ändringar byggs inte utan testas först i Visual Studio. Bygget skapar också installationsfilen med [Inno Setup](https://jrsoftware.org/isinfo.php) (`installer/PcInfo.iss`).
 
-**Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv ett avsnitt `## [X.Y.Z] – ÅÅÅÅ-MM-DD` i `CHANGELOG.md` och pusha till `main`. Då händer automatiskt (samma upplägg som CaptureScreen och Looper2):
+**Ny release:** höj `VersionPrefix` i `Directory.Build.props`, skriv ett avsnitt `## [X.Y.Z] – ÅÅÅÅ-MM-DD` i `CHANGELOG.md` och pusha till `main` med `[släpp]` i commit-meddelandet. Då händer automatiskt (samma upplägg som CaptureScreen och Looper2):
 
 1. En release `vX.Y.Z` skapas med installationsfilen. Ändringarna ur `CHANGELOG.md` blir releasens text.
 2. `web/build_page.py` bygger nedladdningssidan (`index.html`), `version.json` och ikonen.
 3. Filerna laddas upp med FTPS till **rolfit.se/program/pcinfo/** – installationsfilen först och `version.json` sist, så att ingen dator ser en version som inte finns ännu.
-4. Kortet på programsidan **rolfit.se/program/** läggs till eller uppdateras. Bygget hämtar sidan från servern, sätter in kortet i bokstavsordning (text och ikon från [`web/card.json`](web/card.json), skript [`web/program_card.py`](web/program_card.py)) och laddar upp den igen. Andra programs kort lämnas orörda, och sidan före och efter sparas som byggfil i 30 dagar.
+4. Kortet på programsidan **rolfit.se/program/** läggs till eller uppdateras. Bygget hämtar sidan från servern, sätter in kortet i bokstavsordning (text och ikon från [`web/card.json`](web/card.json), skript [`web/program_card.py`](web/program_card.py)) och laddar upp den igen. Andra programs kort lämnas orörda, och sidan före och efter sparas som byggfil i 7 dagar.
 5. Programmet hittar den nya versionen via `https://rolfit.se/program/pcinfo/version.json` (reserv: senaste releasen på GitHub).
 
 **Kodsignering (valfritt):** lägg certifikatet som hemligheter, så signeras `PcInfo.exe` och installationsfilen vid varje bygge och SmartScreen slutar varna när certifikatet har fått rykte. Hemligheterna är `SIGN_PFX_BASE64` (pfx-filen kodad i Base64, t.ex. `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`) och `SIGN_PFX_PASSWORD`. Utan dem byggs allt osignerat som tidigare.
 
-Pushar du utan att höja versionen ersätts filerna för den befintliga versionen. Ett gammalt bygge som körs om publicerar aldrig en äldre version.
+Släpper du utan att höja versionen ersätts filerna för den befintliga versionen. Ett gammalt bygge som körs om publicerar aldrig en äldre version.
 
 FTP-uppgifterna ligger som hemligheter i repot (*Settings → Secrets and variables → Actions*): `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER` och `ROLFIT_FTP_PASSWORD`. Mappen på servern är `public_html/program/pcinfo` och kan ändras med variabeln `ROLFIT_FTP_DIR_PCINFO`. Saknas hemligheterna hoppas uppladdningen över och filerna finns i stället som `rolfit-pcinfo.zip` på releasen.
 
