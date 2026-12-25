@@ -92,7 +92,11 @@ Släpper du utan att höja versionen ersätts filerna för den befintliga versio
 
 FTP-uppgifterna ligger som hemligheter i repot (*Settings → Secrets and variables → Actions*): `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER` och `ROLFIT_FTP_PASSWORD`. Mappen på servern är `public_html/program/pcinfo` och kan ändras med variabeln `ROLFIT_FTP_DIR_PCINFO`. Saknas hemligheterna hoppas uppladdningen över och filerna finns i stället som `rolfit-pcinfo.zip` på releasen.
 
-## Licenser
+## Licens
+
+PcInfo är fritt att använda, ändra och sprida enligt [MIT-licensen](LICENSE). © 2026 Rolf Torgersen.
+
+Programmet använder dessa bibliotek, som har egna licenser:
 
 - [QuestPDF](https://www.questpdf.com/) – Community-licens (gratis för privatpersoner och företag under 1 MUSD i omsättning).
 - [Open XML SDK](https://github.com/dotnet/Open-XML-SDK) – MIT.
