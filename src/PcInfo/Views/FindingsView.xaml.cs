@@ -29,7 +29,7 @@ public partial class FindingsView : UserControl
     {
         if (sender is not FrameworkElement { DataContext: FindingVm { Action: { } a } }) return;
         if (!FindingActions.Open(a.Target))
-            MessageBox.Show(Window.GetWindow(this), $"Windows kunde inte öppna {a.Text.Replace("Öppna ", "")} på den här datorn.", "PcInfo",
+            MessageBox.Show(Window.GetWindow(this), L.T($"Windows kunde inte öppna {a.Text.Replace("Öppna ", "")} på den här datorn.", $"Windows could not open {a.Text.Replace("Open ", "")} on this computer."), "PcInfo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
     }
 

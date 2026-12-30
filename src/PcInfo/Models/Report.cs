@@ -74,11 +74,11 @@ public sealed class PcReport
 
     public string Grade => Score switch
     {
-        >= 90 => "Utmärkt",
-        >= 75 => "Bra",
-        >= 60 => "Godkänt",
-        >= 40 => "Behöver åtgärdas",
-        _ => "Dåligt",
+        >= 90 => L.T("Utmärkt", "Excellent"),
+        >= 75 => L.T("Bra", "Good"),
+        >= 60 => L.T("Godkänt", "Fair"),
+        >= 40 => L.T("Behöver åtgärdas", "Needs attention"),
+        _ => L.T("Dåligt", "Poor"),
     };
 
     public int Count(Severity s) => Findings.Count(f => f.Severity == s);

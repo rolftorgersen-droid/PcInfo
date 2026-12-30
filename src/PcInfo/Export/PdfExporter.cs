@@ -42,9 +42,9 @@ public static class PdfExporter
                     row.ConstantItem(80).AlignRight().Text(t =>
                     {
                         t.DefaultTextStyle(s => s.FontSize(7.5f).FontColor(Muted));
-                        t.Span("Sida ");
+                        t.Span(L.T("Sida ", "Page "));
                         t.CurrentPageNumber();
-                        t.Span(" av ");
+                        t.Span(L.T(" av ", " of "));
                         t.TotalPages();
                     });
                 });
@@ -59,8 +59,8 @@ public static class PdfExporter
             if (logo is not null) row.ConstantItem(40).Height(40).Image(logo);
             row.RelativeItem().PaddingLeft(logo is null ? 0 : 12).Column(col =>
             {
-                col.Item().Text("Systemrapport").FontSize(18).Bold().FontColor(Ink);
-                col.Item().Text($"{report.ComputerName} · skapad {Format.DateAndTime(report.Created)}").FontColor(Muted);
+                col.Item().Text(L.T("Systemrapport", "System report")).FontSize(18).Bold().FontColor(Ink);
+                col.Item().Text(L.T($"{report.ComputerName} · skapad {Format.DateAndTime(report.Created)}", $"{report.ComputerName} · created {Format.DateAndTime(report.Created)}")).FontColor(Muted);
             });
             row.ConstantItem(120).AlignRight().AlignMiddle().Column(col =>
             {
@@ -77,7 +77,7 @@ public static class PdfExporter
             col.Spacing(6);
 
             // ---- Sammanfattning ----
-            col.Item().Element(x => Heading(x, "Sammanfattning"));
+            col.Item().Element(x => Heading(x, L.T("Sammanfattning", "Summary")));
             col.Item().Background(SoftBg).Padding(10).Table(t =>
             {
                 t.ColumnsDefinition(cd => { cd.ConstantColumn(80); cd.RelativeColumn(); });
@@ -102,19 +102,19 @@ public static class PdfExporter
                         cc.Item().Text(label).FontSize(8.5f).FontColor(Muted);
                     });
                 }
-                Count(Severity.Critical, "Allvarliga problem");
+                Count(Severity.Critical, L.T("Allvarliga problem", "Critical problems"));
                 row.ConstantItem(6);
-                Count(Severity.Warning, "Varningar");
+                Count(Severity.Warning, L.T("Varningar", "Warnings"));
                 row.ConstantItem(6);
                 Count(Severity.Info, "Tips");
                 row.ConstantItem(6);
-                Count(Severity.Good, "Styrkor");
+                Count(Severity.Good, L.T("Styrkor", "Strengths"));
             });
 
             // ---- Analys ----
-            col.Item().PaddingTop(10).Element(x => Heading(x, "Analys och förbättringstips"));
+            col.Item().PaddingTop(10).Element(x => Heading(x, L.T("Analys och förbättringstips", "Analysis and suggestions")));
             if (report.Findings.Count == 0)
-                col.Item().Text("Inga anmärkningar.").FontColor(Muted);
+                col.Item().Text(L.T("Inga anmärkningar.", "No remarks.")).FontColor(Muted);
             foreach (var f in report.Findings)
             {
                 col.Item().ShowEntire().BorderBottom(0.5f).BorderColor(Line).PaddingBottom(6).Row(row =>
@@ -132,7 +132,7 @@ public static class PdfExporter
                         if (f.Tip.Length > 0)
                             cc.Item().PaddingTop(2).Text(t =>
                             {
-                                t.Span("Tips: ").SemiBold().FontColor(Accent);
+                                t.Span(L.T("Tips: ", "Tip: ")).SemiBold().FontColor(Accent);
                                 t.Span(f.Tip);
                             });
                     });

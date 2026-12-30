@@ -22,8 +22,9 @@ public static class AppInfo
     public static string Copyright =>
         Asm.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? "";
 
-    public static string Description =>
-        Asm.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "";
+    public static string Description => L.T(
+        Asm.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "",
+        "System information for Windows: collects details about the processor, graphics, memory, storage, Windows and security, finds weaknesses and suggests improvements. Reports can be saved as PDF and Word.");
 
     public static DateTime BuildDate { get; } = ReadBuildDate();
 

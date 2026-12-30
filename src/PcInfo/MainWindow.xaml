@@ -1,6 +1,7 @@
 <Window x:Class="PcInfo.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PcInfo"
         Title="PcInfo"
         Icon="Assets/PcInfo.ico"
         Width="1200" Height="800" MinWidth="1000" MinHeight="660"
@@ -46,7 +47,7 @@
 
                 <!-- Versionsruta längst ned -->
                 <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="12,10" CornerRadius="10"
-                        Cursor="Hand" MouseLeftButtonUp="VersionCard_Click" ToolTip="Om PcInfo">
+                        Cursor="Hand" MouseLeftButtonUp="VersionCard_Click" ToolTip="{l:T 'Om PcInfo', 'About PcInfo'}">
                     <StackPanel>
                         <TextBlock Text="VERSION" Style="{StaticResource Label}" />
                         <TextBlock x:Name="VersionText" Text="1.0.0" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0" />
@@ -58,12 +59,12 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
                     <StackPanel>
                         <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" GroupName="Nav" Tag="overview" Checked="Nav_Checked" IsChecked="True">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;" /><TextBlock Text="Översikt" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;" /><TextBlock Text="{l:T 'Översikt', 'Overview'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavFindings" Style="{StaticResource NavButton}" GroupName="Nav" Tag="findings" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource NavIcon}" Text="&#xE9D5;" />
-                                <TextBlock Text="Analys &amp; tips" />
+                                <TextBlock Text="{l:T 'Analys &amp; tips', 'Analysis &amp; tips'}" />
                                 <Border x:Name="FindingsBadge" Margin="8,0,0,0" CornerRadius="8" Padding="6,0" MinWidth="18"
                                         Background="{StaticResource BadBrush}" VerticalAlignment="Center" Visibility="Collapsed">
                                     <TextBlock x:Name="FindingsBadgeText" Text="0" FontSize="11" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
@@ -71,40 +72,40 @@
                             </StackPanel>
                         </RadioButton>
 
-                        <TextBlock Text="HÅRDVARA" Style="{StaticResource Label}" Margin="12,20,0,8" />
+                        <TextBlock Text="{l:T 'HÅRDVARA', 'HARDWARE'}" Style="{StaticResource Label}" Margin="12,20,0,8" />
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="cpu" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE950;" /><TextBlock Text="Processor" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="gpu" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F8;" /><TextBlock Text="Grafik" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F8;" /><TextBlock Text="{l:T 'Grafik', 'Graphics'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="ram" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE964;" /><TextBlock Text="Minne" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE964;" /><TextBlock Text="{l:T 'Minne', 'Memory'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="storage" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xEDA2;" /><TextBlock Text="Lagring" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xEDA2;" /><TextBlock Text="{l:T 'Lagring', 'Storage'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavBattery" Style="{StaticResource NavButton}" GroupName="Nav" Tag="battery" Checked="Nav_Checked" Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE83F;" /><TextBlock Text="Batteri" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE83F;" /><TextBlock Text="{l:T 'Batteri', 'Battery'}" /></StackPanel>
                         </RadioButton>
 
                         <TextBlock Text="SYSTEM" Style="{StaticResource Label}" Margin="12,20,0,8" />
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="system" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F4;" /><TextBlock Text="Dator &amp; Windows" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F4;" /><TextBlock Text="{l:T 'Dator &amp; Windows', 'Computer &amp; Windows'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="security" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE72E;" /><TextBlock Text="Säkerhet" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE72E;" /><TextBlock Text="{l:T 'Säkerhet', 'Security'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="network" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE968;" /><TextBlock Text="Nätverk" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE968;" /><TextBlock Text="{l:T 'Nätverk', 'Network'}" /></StackPanel>
                         </RadioButton>
 
-                        <TextBlock Text="ÖVRIGT" Style="{StaticResource Label}" Margin="12,20,0,8" />
+                        <TextBlock Text="{l:T 'ÖVRIGT', 'OTHER'}" Style="{StaticResource Label}" Margin="12,20,0,8" />
                         <RadioButton x:Name="NavReport" Style="{StaticResource NavButton}" GroupName="Nav" Tag="report" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE749;" /><TextBlock Text="Spara rapport" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE749;" /><TextBlock Text="{l:T 'Spara rapport', 'Save report'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavAbout" Style="{StaticResource NavButton}" GroupName="Nav" Tag="about" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;" /><TextBlock Text="Om PcInfo" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;" /><TextBlock Text="{l:T 'Om PcInfo', 'About PcInfo'}" /></StackPanel>
                         </RadioButton>
                     </StackPanel>
                 </ScrollViewer>
@@ -125,12 +126,12 @@
                         <Button Style="{StaticResource PrimaryButton}" Click="UpdateInstall_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Installera nu" />
+                                <TextBlock Text="{l:T 'Installera nu', 'Install now'}" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Nyheter" Margin="8,0,0,0" Click="UpdateNotes_Click" />
-                        <Button Style="{StaticResource GhostButton}" Content="Senare" Margin="4,0,0,0" Click="UpdateLater_Click" />
-                        <Button Style="{StaticResource GhostButton}" Content="Hoppa över" Click="UpdateSkip_Click" ToolTip="Påminn inte om den här versionen" />
+                        <Button Content="{l:T 'Nyheter', 'What\'s new'}" Margin="8,0,0,0" Click="UpdateNotes_Click" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T 'Senare', 'Later'}" Margin="4,0,0,0" Click="UpdateLater_Click" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T 'Hoppa över', 'Skip'}" Click="UpdateSkip_Click" ToolTip="{l:T 'Påminn inte om den här versionen', 'Do not remind me about this version'}" />
                     </StackPanel>
                     <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" FontSize="20" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <StackPanel VerticalAlignment="Center">
@@ -164,8 +165,8 @@
                     <Ellipse Stroke="{StaticResource Surface2Brush}" StrokeThickness="5" />
                     <Ellipse Stroke="{StaticResource AccentGradient}" StrokeThickness="5" StrokeDashArray="5 12" StrokeDashCap="Round" />
                 </Grid>
-                <TextBlock Text="Analyserar datorn" Style="{StaticResource H2}" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,0" />
-                <TextBlock x:Name="BusyText" Text="Samlar in information…" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                <TextBlock Text="{l:T 'Analyserar datorn', 'Analyzing your computer'}" Style="{StaticResource H2}" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,0" />
+                <TextBlock x:Name="BusyText" Text="{l:T 'Samlar in information…', 'Collecting information…'}" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
     </Grid>

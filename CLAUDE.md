@@ -1,7 +1,12 @@
 # PcInfo – instruktioner för Claude
 
-PcInfo är ett WPF-program (.NET 10, Windows 10/11) av Rolf Torgersen. All text i programmet, i commits och i
-dokumentation skrivs på **svenska**. Användaren skriver ofta från telefonen.
+PcInfo är ett WPF-program (.NET 10, Windows 10/11) av Rolf Torgersen. Commits och dokumentation skrivs på
+**svenska**. Användaren skriver ofta från telefonen.
+
+**Programmet finns på svenska och engelska.** Varje text som användaren ser skrivs på båda språken på samma ställe:
+`L.T("Minne", "Memory")` i koden och `{l:T 'Minne', 'Memory'}` i XAML (se `src/PcInfo/L.cs`). Avgör aldrig något i koden
+med en översatt text – lägg till en egen egenskap i stället (som `Soldered` och `IsFixed`).
+Nya rubriker i `Analyzer.cs` behöver en rad i `FindingActions.cs` som passar på båda språken.
 
 ## Ändringar och släpp
 

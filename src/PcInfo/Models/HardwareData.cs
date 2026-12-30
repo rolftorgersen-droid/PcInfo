@@ -7,6 +7,8 @@ public sealed class MachineData
     public string ComputerName { get; set; } = "";
     public string UserName { get; set; } = "";
     public string Domain { get; set; } = "";
+    /// <summary>Datorn är med i en domän (annars visar <see cref="Domain"/> arbetsgruppen).</summary>
+    public bool PartOfDomain { get; set; }
     public string Manufacturer { get; set; } = "";
     public string Model { get; set; } = "";
     public string ChassisType { get; set; } = "";
@@ -113,6 +115,8 @@ public sealed class MemoryModule
     public int ConfiguredSpeed { get; set; }
     public string Type { get; set; } = "";
     public string FormFactor { get; set; } = "";
+    /// <summary>Fastlött på moderkortet (kan inte bytas).</summary>
+    public bool Soldered { get; set; }
 }
 
 public sealed class MemoryData
@@ -156,7 +160,7 @@ public sealed class DiskData
     /// <summary>Windows rapporterar Varning (inte Ej frisk).</summary>
     public bool HealthWarning { get; set; }
     /// <summary>Hälsan är känd (Frisk, Varning eller Ej frisk).</summary>
-    public bool HealthKnown => Health is not ("" or "Okänd");
+    public bool HealthKnown { get; set; }
     public string Firmware { get; set; } = "";
     public long Size { get; set; }
     public bool IsSystemDisk { get; set; }
@@ -174,6 +178,8 @@ public sealed class VolumeData
     public string Label { get; set; } = "";
     public string FileSystem { get; set; } = "";
     public string DriveType { get; set; } = "";
+    /// <summary>Inbyggd disk (inte ett USB-minne eller liknande).</summary>
+    public bool IsFixed { get; set; }
     public long Total { get; set; }
     public long Free { get; set; }
     public bool IsSystem { get; set; }

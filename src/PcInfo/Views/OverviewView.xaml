@@ -1,6 +1,7 @@
 <UserControl x:Class="PcInfo.Views.OverviewView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcInfo"
              xmlns:c="clr-namespace:PcInfo.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="34,30,34,34">
@@ -8,13 +9,13 @@
             <!-- Rubrik -->
             <Grid Margin="0,0,0,22">
                 <StackPanel>
-                    <TextBlock Text="Översikt" Style="{StaticResource H1}" />
-                    <TextBlock x:Name="SubtitleText" Text="Samlar in information om datorn…" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                    <TextBlock Text="{l:T 'Översikt', 'Overview'}" Style="{StaticResource H1}" />
+                    <TextBlock x:Name="SubtitleText" Text="{l:T 'Samlar in information om datorn…', 'Collecting information about the computer…'}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button x:Name="RefreshButton" Content="Uppdatera" Click="Refresh_Click" Margin="0,0,10,0" />
-                    <Button Content="Spara Word" Click="SaveWord_Click" Margin="0,0,10,0" />
-                    <Button Content="Spara PDF" Style="{StaticResource PrimaryButton}" Click="SavePdf_Click" />
+                    <Button x:Name="RefreshButton" Content="{l:T 'Uppdatera', 'Refresh'}" Click="Refresh_Click" Margin="0,0,10,0" />
+                    <Button Content="{l:T 'Spara Word', 'Save Word'}" Click="SaveWord_Click" Margin="0,0,10,0" />
+                    <Button Content="{l:T 'Spara PDF', 'Save PDF'}" Style="{StaticResource PrimaryButton}" Click="SavePdf_Click" />
                 </StackPanel>
             </Grid>
 
@@ -35,9 +36,9 @@
                         <c:ScoreRing x:Name="Ring" Width="130" Height="130" Value="0"
                                      TrackBrush="{StaticResource Surface2Brush}" TextBrush="{StaticResource TextBrush}" />
                         <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="HÄLSOPOÄNG" Style="{StaticResource Label}" />
+                            <TextBlock Text="{l:T 'HÄLSOPOÄNG', 'HEALTH SCORE'}" Style="{StaticResource Label}" />
                             <TextBlock x:Name="GradeText" Text="–" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap" />
-                            <TextBlock Text="Baserat på hårdvara, uppdateringar och säkerhet." Style="{StaticResource Muted}" Margin="0,6,0,0" />
+                            <TextBlock Text="{l:T 'Baserat på hårdvara, uppdateringar och säkerhet.', 'Based on hardware, updates and security.'}" Style="{StaticResource Muted}" Margin="0,6,0,0" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -45,13 +46,13 @@
                 <UniformGrid Grid.Column="2" Columns="2" Rows="2" Margin="-6">
                     <Border Style="{StaticResource TilePink}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
-                            <TextBlock Text="ALLVARLIGA PROBLEM" Style="{StaticResource Label}" />
+                            <TextBlock Text="{l:T 'ALLVARLIGA PROBLEM', 'CRITICAL PROBLEMS'}" Style="{StaticResource Label}" />
                             <TextBlock x:Name="CritCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource BadBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource TileAmber}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
-                            <TextBlock Text="VARNINGAR" Style="{StaticResource Label}" />
+                            <TextBlock Text="{l:T 'VARNINGAR', 'WARNINGS'}" Style="{StaticResource Label}" />
                             <TextBlock x:Name="WarnCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource WarnBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
@@ -63,7 +64,7 @@
                     </Border>
                     <Border Style="{StaticResource TileMint}" Margin="6" MouseLeftButtonUp="FindingsCard_Click">
                         <StackPanel>
-                            <TextBlock Text="STYRKOR" Style="{StaticResource Label}" />
+                            <TextBlock Text="{l:T 'STYRKOR', 'STRENGTHS'}" Style="{StaticResource Label}" />
                             <TextBlock x:Name="GoodCount" Text="–" Style="{StaticResource BigValue}" Foreground="{StaticResource GoodBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
@@ -96,16 +97,16 @@
             <!-- Adminruta -->
             <Border x:Name="AdminCard" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16,12" Visibility="Collapsed">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Starta som administratör" Click="Admin_Click" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Starta som administratör', 'Run as administrator'}" Click="Admin_Click" VerticalAlignment="Center" Margin="12,0,0,0" />
                     <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7EF;" Foreground="{StaticResource AccentBrush}"
                                FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center"
-                               Text="Vissa uppgifter, som disktemperatur, SSD-slitage och exakt BitLocker-status, kan bara läsas med administratörsrättigheter." />
+                               Text="{l:T 'Vissa uppgifter, som disktemperatur, SSD-slitage och exakt BitLocker-status, kan bara läsas med administratörsrättigheter.', 'Some details, such as disk temperature, SSD wear and exact BitLocker status, can only be read with administrator rights.'}" />
                 </DockPanel>
             </Border>
 
             <!-- Sammanfattning -->
-            <TextBlock Text="Datorn" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
+            <TextBlock Text="{l:T 'Datorn', 'Your computer'}" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <ItemsControl x:Name="SummaryCards" Margin="-6,0,-6,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -133,10 +134,10 @@
 
             <!-- Viktigaste åtgärderna -->
             <Grid Margin="0,26,0,12">
-                <TextBlock Text="Viktigaste förbättringarna" Style="{StaticResource H2}" FontSize="17" />
-                <Button Content="Visa alla →" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Click="Findings_Click" />
+                <TextBlock Text="{l:T 'Viktigaste förbättringarna', 'Most important improvements'}" Style="{StaticResource H2}" FontSize="17" />
+                <Button Content="{l:T 'Visa alla →', 'Show all →'}" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Click="Findings_Click" />
             </Grid>
-            <TextBlock x:Name="NoProblems" Text="Inga problem hittades – datorn ser ut att vara i gott skick." Style="{StaticResource Muted}" Visibility="Collapsed" />
+            <TextBlock x:Name="NoProblems" Text="{l:T 'Inga problem hittades – datorn ser ut att vara i gott skick.', 'No problems found – the computer appears to be in good condition.'}" Style="{StaticResource Muted}" Visibility="Collapsed" />
             <ItemsControl x:Name="TopFindings">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

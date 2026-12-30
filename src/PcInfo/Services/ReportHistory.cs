@@ -6,7 +6,8 @@ namespace PcInfo.Services;
 /// <summary>Det som sparas om en kontroll: betyg och rubrikerna på det som hittades.</summary>
 public sealed record SavedFinding(Severity Severity, string Category, string Title);
 
-public sealed record ReportSnapshot(DateTime Date, string Computer, int Score, string Grade, List<SavedFinding> Findings);
+public sealed record ReportSnapshot(DateTime Date, string Computer, int Score, string Grade, List<SavedFinding> Findings,
+    string Language = L.Swedish);
 
 /// <summary>Skillnaden mot förra kontrollen.</summary>
 public sealed record ReportComparison(DateTime PreviousDate, int PreviousScore, int Score,
@@ -27,12 +28,15 @@ public static class ReportHistory
     private static readonly TimeSpan MinGap = TimeSpan.FromHours(1);
     private static string FilePath => Path.Combine(AppInfo.DataFolder, "kontroller.json");
 
-    /// <summary>Jämför med förra kontrollen och sparar den nya. Null första gången på en dator.</summary>
+    /// <summary>
+    /// Jämför med förra kontrollen och sparar den nya. Null första gången på en dator och på ett språk:
+    /// rubrikerna jämförs som text, så kontroller på olika språk går inte att jämföra med varandra.
+    /// </summary>
     public static ReportComparison? CompareAndSave(PcReport report)
     {
         var all = Load();
         var now = report.Created;
-        var mine = all.Where(s => s.Computer == report.ComputerName).OrderBy(s => s.Date).ToList();
+        var mine = all.Where(s => s.Computer == report.ComputerName && s.Language == L.Language).OrderBy(s => s.Date).ToList();
         var previous = mine.LastOrDefault(s => now - s.Date >= MinGap);
 
         var current = report.Findings.Select(f => new SavedFinding(f.Severity, f.Category, f.Title)).ToList();
@@ -48,7 +52,7 @@ public static class ReportHistory
         }
 
         // Den senaste kontrollen inom en timme ersätts, annars läggs en ny till.
-        var snapshot = new ReportSnapshot(now, report.ComputerName, report.Score, report.Grade, current);
+        var snapshot = new ReportSnapshot(now, report.ComputerName, report.Score, report.Grade, current, L.Language);
         if (mine.LastOrDefault() is { } last && now - last.Date < MinGap) all.Remove(last);
         all.Add(snapshot);
         var excess = all.Where(s => s.Computer == report.ComputerName).OrderBy(s => s.Date).SkipLast(MaxPerComputer).ToList();

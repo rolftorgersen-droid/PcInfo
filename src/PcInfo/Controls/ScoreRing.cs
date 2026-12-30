@@ -66,7 +66,7 @@ public sealed class ScoreRing : FrameworkElement
         var face = new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         var text = new FormattedText(((int)Math.Round(v)).ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentUICulture,
             FlowDirection.LeftToRight, face, size * 0.30, TextBrush, dpi);
-        var sub = new FormattedText("av 100", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        var sub = new FormattedText(L.T("av 100", "of 100"), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface("Segoe UI"), size * 0.085, new SolidColorBrush(Color.FromArgb(160, 200, 210, 230)), dpi);
         dc.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2 - size * 0.05));
         dc.DrawText(sub, new Point(center.X - sub.Width / 2, center.Y + text.Height / 2 - size * 0.08));

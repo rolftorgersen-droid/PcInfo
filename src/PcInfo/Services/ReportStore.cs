@@ -31,7 +31,7 @@ public static class ReportStore
 
     private static async Task RunAsync()
     {
-        BusyChanged?.Invoke(true, "Samlar in information…");
+        BusyChanged?.Invoke(true, L.T("Samlar in information…", "Collecting information…"));
         try
         {
             var progress = new Progress<string>(msg => BusyChanged?.Invoke(true, msg));

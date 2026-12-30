@@ -19,22 +19,22 @@ public static class SystemCollector
         var raw = new RawData { Collected = DateTime.Now };
 
         // Mät belastningen först, innan insamlingen själv belastar datorn (WMI m.m.).
-        progress?.Report("Mäter processorbelastning…");
+        progress?.Report(L.T("Mäter processorbelastning…", "Measuring processor load…"));
         var cpuLoad = await Task.Run(() => Native.MeasureCpuLoad());
 
         // Långsamma delar körs parallellt.
-        var machineTask = Task.Run(() => { progress?.Report("Läser Windows och moderkort…"); return CollectMachine(); });
-        var cpuTask = Task.Run(() => { progress?.Report("Läser processor…"); return CollectCpu(); });
-        var gpuTask = Task.Run(() => { progress?.Report("Läser grafikkort…"); return CollectGpus(); });
+        var machineTask = Task.Run(() => { progress?.Report(L.T("Läser Windows och moderkort…", "Reading Windows and motherboard…")); return CollectMachine(); });
+        var cpuTask = Task.Run(() => { progress?.Report(L.T("Läser processor…", "Reading processor…")); return CollectCpu(); });
+        var gpuTask = Task.Run(() => { progress?.Report(L.T("Läser grafikkort…", "Reading graphics cards…")); return CollectGpus(); });
         var monitorTask = Task.Run(CollectMonitors);
-        var memTask = Task.Run(() => { progress?.Report("Läser minne…"); return CollectMemory(); });
-        var diskTask = Task.Run(() => { progress?.Report("Läser diskar…"); return CollectDisks(); });
-        var secTask = Task.Run(() => { progress?.Report("Kontrollerar säkerhet…"); return CollectSecurity(); });
+        var memTask = Task.Run(() => { progress?.Report(L.T("Läser minne…", "Reading memory…")); return CollectMemory(); });
+        var diskTask = Task.Run(() => { progress?.Report(L.T("Läser diskar…", "Reading disks…")); return CollectDisks(); });
+        var secTask = Task.Run(() => { progress?.Report(L.T("Kontrollerar säkerhet…", "Checking security…")); return CollectSecurity(); });
         var netTask = Task.Run(CollectNetwork);
         var batTask = Task.Run(CollectBattery);
         var activationTask = Task.Run(ReadActivation);
         var updateTask = Task.Run(ReadLastUpdate);
-        var stabilityTask = Task.Run(() => { progress?.Report("Kontrollerar stabilitet och enheter…"); return StabilityCollector.Collect(); });
+        var stabilityTask = Task.Run(() => { progress?.Report(L.T("Kontrollerar stabilitet och enheter…", "Checking stability and devices…")); return StabilityCollector.Collect(); });
 
         await Task.WhenAll(machineTask, cpuTask, gpuTask, monitorTask, memTask, diskTask, secTask, netTask, batTask, activationTask, updateTask, stabilityTask);
 
@@ -73,7 +73,8 @@ public static class SystemCollector
         var cs = Wmi.First("SELECT Manufacturer, Model, Domain, PartOfDomain, Workgroup, SystemFamily FROM Win32_ComputerSystem");
         m.Manufacturer = Clean(Wmi.Str(cs, "Manufacturer"));
         m.Model = Clean(Wmi.Str(cs, "Model"));
-        m.Domain = Wmi.Bool(cs, "PartOfDomain") == true ? Wmi.Str(cs, "Domain") : $"{Wmi.Str(cs, "Workgroup")} (arbetsgrupp)";
+        m.PartOfDomain = Wmi.Bool(cs, "PartOfDomain") == true;
+        m.Domain = m.PartOfDomain ? Wmi.Str(cs, "Domain") : L.T($"{Wmi.Str(cs, "Workgroup")} (arbetsgrupp)", $"{Wmi.Str(cs, "Workgroup")} (workgroup)");
 
         // Chassi
         var enc = Wmi.First("SELECT ChassisTypes FROM Win32_SystemEnclosure");
@@ -83,11 +84,11 @@ public static class SystemCollector
             m.IsLaptop = t is 8 or 9 or 10 or 11 or 12 or 14 or 18 or 21 or 30 or 31 or 32;
             m.ChassisType = t switch
             {
-                3 or 4 or 5 or 6 or 7 or 15 or 16 or 35 or 36 => "Stationär",
-                8 or 9 or 10 or 14 => "Bärbar",
-                30 => "Surfplatta",
-                31 or 32 => "Bärbar (2-i-1)",
-                13 => "Allt-i-ett",
+                3 or 4 or 5 or 6 or 7 or 15 or 16 or 35 or 36 => L.T("Stationär", "Desktop"),
+                8 or 9 or 10 or 14 => L.T("Bärbar", "Laptop"),
+                30 => L.T("Surfplatta", "Tablet"),
+                31 or 32 => L.T("Bärbar (2-i-1)", "Laptop (2-in-1)"),
+                13 => L.T("Allt-i-ett", "All-in-one"),
                 17 or 23 or 28 => "Server",
                 _ => "",
             };
@@ -151,9 +152,9 @@ public static class SystemCollector
         m.PowerSaver = guid == "a1841308-3541-4fab-bc81-f71556f20b4a";
         m.PowerPlan = guid switch
         {
-            "381b4222-f694-41f0-9685-ff5bb260df2e" => "Balanserat",
-            "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" => "Hög prestanda",
-            "a1841308-3541-4fab-bc81-f71556f20b4a" => "Energisparläge",
+            "381b4222-f694-41f0-9685-ff5bb260df2e" => L.T("Balanserat", "Balanced"),
+            "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" => L.T("Hög prestanda", "High performance"),
+            "a1841308-3541-4fab-bc81-f71556f20b4a" => L.T("Energisparläge", "Power saver"),
             "e9a42b02-d5df-448d-aa00-03f14749eb61" => "Ultimate Performance",
             _ => "",
         };
@@ -522,7 +523,7 @@ public static class SystemCollector
             var year = Wmi.IntOrNull(o, "YearOfManufacture");
             list.Add(new MonitorData
             {
-                Name = name.Length > 0 ? name : "Skärm",
+                Name = name.Length > 0 ? name : L.T("Skärm", "Display"),
                 Manufacturer = maker,
                 Year = year is > 1990 ? year : null,
             });
@@ -588,9 +589,10 @@ public static class SystemCollector
             {
                 8 => "DIMM",
                 12 => "SO-DIMM",
-                13 => "Inlött",
+                13 => L.T("Inlött", "Soldered"),
                 _ => "",
             };
+            mod.Soldered = Wmi.Int(o, "FormFactor") == 13;
             if (mod.Slot.Length == 0) mod.Slot = Wmi.Str(o, "BankLabel");
             m.Modules.Add(mod);
         }
@@ -668,10 +670,10 @@ public static class SystemCollector
                 9 => "iSCSI",
                 10 => "SAS",
                 11 => "SATA",
-                12 => "SD-kort",
+                12 => L.T("SD-kort", "SD card"),
                 13 => "MMC",
-                15 => "Fillagrad virtuell",
-                16 => "Lagringsutrymme",
+                15 => L.T("Fillagrad virtuell", "File-backed virtual"),
+                16 => L.T("Lagringsutrymme", "Storage space"),
                 17 => "NVMe",
                 _ => "",
             };
@@ -684,10 +686,11 @@ public static class SystemCollector
                 _ => bus == 17 ? "NVMe SSD" : Wmi.Long(o, "SpindleSpeed") > 0 ? "HDD" : "",
             };
             var health = Wmi.Int(o, "HealthStatus");
-            d.Health = health switch { 0 => "Frisk", 1 => "Varning", 2 => "Ej frisk", _ => "Okänd" };
+            d.Health = health switch { 0 => L.T("Frisk", "Healthy"), 1 => L.T("Varning", "Warning"), 2 => L.T("Ej frisk", "Unhealthy"), _ => L.T("Okänd", "Unknown") };
             // 0 = frisk, 1 = varning, 2 = ej frisk, 5 = okänd. Andra värden behandlas som okänd.
             d.IsHealthy = health is not (1 or 2);
             d.HealthWarning = health == 1;
+            d.HealthKnown = health is 0 or 1 or 2;
             d.IsSystemDisk = num == systemDisk;
 
             // Temperatur och slitage kräver oftast administratörsrättigheter.
@@ -726,11 +729,12 @@ public static class SystemCollector
                     BusType = Wmi.Str(o, "InterfaceType"),
                     Health = Wmi.Str(o, "Status") switch
                     {
-                        "OK" => "Frisk",
-                        "" or "Unknown" => "Okänd",
-                        "Pred Fail" => "Förutspått fel (SMART)",
+                        "OK" => L.T("Frisk", "Healthy"),
+                        "" or "Unknown" => L.T("Okänd", "Unknown"),
+                        "Pred Fail" => L.T("Förutspått fel (SMART)", "Predicted failure (SMART)"),
                         var x => x,
                     },
+                    HealthKnown = Wmi.Str(o, "Status") is not ("" or "Unknown"),
                     IsHealthy = Wmi.Str(o, "Status") is not ("Pred Fail" or "Error" or "Degraded" or "NonRecover"),
                 });
             }
@@ -748,7 +752,8 @@ public static class SystemCollector
                     Letter = letter,
                     Label = drive.VolumeLabel,
                     FileSystem = drive.DriveFormat,
-                    DriveType = drive.DriveType == DriveType.Fixed ? "Lokal disk" : "Flyttbar",
+                    DriveType = drive.DriveType == DriveType.Fixed ? L.T("Lokal disk", "Local disk") : L.T("Flyttbar", "Removable"),
+                    IsFixed = drive.DriveType == DriveType.Fixed,
                     Total = drive.TotalSize,
                     Free = drive.AvailableFreeSpace,
                     IsSystem = letter.TrimEnd(':').Equals(systemLetter, StringComparison.OrdinalIgnoreCase),
@@ -834,7 +839,7 @@ public static class SystemCollector
             {
                 var st = Wmi.Int(v, "ProtectionStatus");
                 s.BitLockerOn = st == 1;
-                s.BitLocker = st switch { 0 => "Av", 1 => "På", _ => "Okänt" };
+                s.BitLocker = st switch { 0 => L.T("Av", "Off"), 1 => L.T("På", "On"), _ => L.T("Okänt", "Unknown") };
                 return;
             }
         }
@@ -854,11 +859,11 @@ public static class SystemCollector
 
         (bool? on, string text) result = value switch
         {
-            1 or 3 or 5 => (true, "På"),
-            6 => (true, "På (låst)"),
-            2 => (false, "Av"),
-            4 => (false, "Pausad"),
-            0 => (false, "Stöds inte"),
+            1 or 3 or 5 => (true, L.T("På", "On")),
+            6 => (true, L.T("På (låst)", "On (locked)")),
+            2 => (false, L.T("Av", "Off")),
+            4 => (false, L.T("Pausad", "Suspended")),
+            0 => (false, L.T("Stöds inte", "Not supported")),
             _ => (null, ""),
         };
         s.BitLockerOn = result.on;
@@ -919,13 +924,13 @@ public static class SystemCollector
         b.ChargePercent = Wmi.IntOrNull(bat, "EstimatedChargeRemaining");
         b.Status = Wmi.Int(bat, "BatteryStatus") switch
         {
-            1 => "Laddar ur",
-            2 => "Ansluten till ström",
-            3 => "Fulladdat",
-            4 => "Låg",
-            5 => "Kritiskt låg",
-            6 or 7 or 8 or 9 => "Laddar",
-            11 => "Delvis laddat",
+            1 => L.T("Laddar ur", "Discharging"),
+            2 => L.T("Ansluten till ström", "Connected to power"),
+            3 => L.T("Fulladdat", "Fully charged"),
+            4 => L.T("Låg", "Low"),
+            5 => L.T("Kritiskt låg", "Critically low"),
+            6 or 7 or 8 or 9 => L.T("Laddar", "Charging"),
+            11 => L.T("Delvis laddat", "Partially charged"),
             _ => "",
         };
 

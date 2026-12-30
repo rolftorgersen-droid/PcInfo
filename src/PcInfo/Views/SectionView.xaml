@@ -1,6 +1,7 @@
 <UserControl x:Class="PcInfo.Views.SectionView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcInfo">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="34,30,34,34" MaxWidth="980" HorizontalAlignment="Left">
 
@@ -19,18 +20,18 @@
                     <TextBlock x:Name="TitleText" Text="" Style="{StaticResource H1}" />
                     <TextBlock x:Name="DescriptionText" Text="" Style="{StaticResource Muted}" Margin="0,3,0,0" />
                 </StackPanel>
-                <Button Grid.Column="2" Content="Kopiera" Click="Copy_Click" VerticalAlignment="Center" Margin="16,0,0,0"
-                        ToolTip="Kopiera uppgifterna på den här sidan" />
+                <Button Grid.Column="2" Content="{l:T 'Kopiera', 'Copy'}" Click="Copy_Click" VerticalAlignment="Center" Margin="16,0,0,0"
+                        ToolTip="{l:T 'Kopiera uppgifterna på den här sidan', 'Copy the information on this page'}" />
             </Grid>
 
             <!-- Vad betyder det? Förklaringar av orden på sidan (Services/Glossary.cs) -->
             <Border x:Name="GlossaryCard" Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,14">
                 <StackPanel>
                     <Button x:Name="GlossaryButton" Click="Glossary_Click" HorizontalAlignment="Left" Padding="10,6"
-                            ToolTip="Korta förklaringar av orden på den här sidan">
+                            ToolTip="{l:T 'Korta förklaringar av orden på den här sidan', 'Short explanations of the terms on this page'}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE897;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GlossaryButtonText" Text="Vad betyder det?" />
+                            <TextBlock x:Name="GlossaryButtonText" Text="{l:T 'Vad betyder det?', 'What does it mean?'}" />
                         </StackPanel>
                     </Button>
                     <ItemsControl x:Name="GlossaryList" Margin="4,10,0,2" Visibility="Collapsed">
@@ -65,7 +66,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock x:Name="EmptyText" Text="Ingen information ännu." Style="{StaticResource Muted}" Visibility="Collapsed" />
+            <TextBlock x:Name="EmptyText" Text="{l:T 'Ingen information ännu.', 'No information yet.'}" Style="{StaticResource Muted}" Visibility="Collapsed" />
 
             <!-- Grupper -->
             <ItemsControl x:Name="Groups" Grid.IsSharedSizeScope="True">

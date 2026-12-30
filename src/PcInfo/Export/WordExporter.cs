@@ -29,32 +29,32 @@ public static class WordExporter
         var body = new Body();
         main.Document = new Document(body);
 
-        doc.PackageProperties.Title = $"Systemrapport – {report.ComputerName}";
+        doc.PackageProperties.Title = L.T($"Systemrapport – {report.ComputerName}", $"System report – {report.ComputerName}");
         doc.PackageProperties.Creator = $"PcInfo {AppInfo.DisplayVersion}";
         doc.PackageProperties.Created = report.Created;
 
         // ---- Rubrik ----
-        body.Append(Para("Systemrapport", "Title"));
+        body.Append(Para(L.T("Systemrapport", "System report"), "Title"));
         body.Append(Para(
             [
-                RunText($"{report.ComputerName}  ·  skapad {Format.DateAndTime(report.Created)}  ·  PcInfo {AppInfo.DisplayVersion}", color: Muted),
+                RunText(L.T($"{report.ComputerName}  ·  skapad {Format.DateAndTime(report.Created)}  ·  PcInfo {AppInfo.DisplayVersion}", $"{report.ComputerName}  ·  created {Format.DateAndTime(report.Created)}  ·  PcInfo {AppInfo.DisplayVersion}"), color: Muted),
             ]));
         body.Append(Para(
             [
-                RunText("Hälsopoäng: ", color: Muted, size: 24),
+                RunText(L.T("Hälsopoäng: ", "Health score: "), color: Muted, size: 24),
                 RunText($"{report.Score}/100", bold: true, color: Format.ScoreHex(report.Score).TrimStart('#'), size: 32),
                 RunText($"   {report.Grade}", color: Muted, size: 24),
             ], spacingAfter: 60));
         body.Append(Para(
             [
-                RunText($"{report.Count(Severity.Critical)} allvarliga  ·  ", color: Format.SeverityHex(Severity.Critical).TrimStart('#'), bold: true),
-                RunText($"{report.Count(Severity.Warning)} varningar  ·  ", color: Format.SeverityHex(Severity.Warning).TrimStart('#'), bold: true),
+                RunText(L.T($"{report.Count(Severity.Critical)} allvarliga  ·  ", $"{report.Count(Severity.Critical)} critical  ·  "), color: Format.SeverityHex(Severity.Critical).TrimStart('#'), bold: true),
+                RunText(L.T($"{report.Count(Severity.Warning)} varningar  ·  ", $"{report.Count(Severity.Warning)} warnings  ·  "), color: Format.SeverityHex(Severity.Warning).TrimStart('#'), bold: true),
                 RunText($"{report.Count(Severity.Info)} tips  ·  ", color: Format.SeverityHex(Severity.Info).TrimStart('#'), bold: true),
-                RunText($"{report.Count(Severity.Good)} styrkor", color: Format.SeverityHex(Severity.Good).TrimStart('#'), bold: true),
+                RunText(L.T($"{report.Count(Severity.Good)} styrkor", $"{report.Count(Severity.Good)} strengths"), color: Format.SeverityHex(Severity.Good).TrimStart('#'), bold: true),
             ]));
 
         // ---- Sammanfattning ----
-        body.Append(Para("Sammanfattning", "Heading1"));
+        body.Append(Para(L.T("Sammanfattning", "Summary"), "Heading1"));
         var summary = NewTable([1700, ContentWidth - 1700], shaded: true);
         foreach (var s in report.Summary)
         {
@@ -67,7 +67,7 @@ public static class WordExporter
         body.Append(summary);
 
         // ---- Analys ----
-        body.Append(Para("Analys och förbättringstips", "Heading1"));
+        body.Append(Para(L.T("Analys och förbättringstips", "Analysis and suggestions"), "Heading1"));
         var findings = NewTable([1300, ContentWidth - 1300], shaded: false);
         foreach (var f in report.Findings)
         {
@@ -77,7 +77,7 @@ public static class WordExporter
                 Para([RunText(f.Title, bold: true, color: Ink), RunText($"   {f.Category}", color: Muted, size: 17)]),
             };
             if (f.Detail.Length > 0) right.Add(Para([RunText(f.Detail)]));
-            if (f.Tip.Length > 0) right.Add(Para([RunText("Tips: ", bold: true, color: Accent), RunText(f.Tip)]));
+            if (f.Tip.Length > 0) right.Add(Para([RunText(L.T("Tips: ", "Tip: "), bold: true, color: Accent), RunText(f.Tip)]));
 
             findings.Append(new TableRow(
                 Cell(Para([RunText(Format.SeverityText(f.Severity), bold: true, color: "FFFFFF", size: 17)], align: JustificationValues.Center), 1300, hex),
@@ -199,7 +199,7 @@ public static class WordExporter
                 new Color { Val = "1F2937" },
                 new FontSize { Val = "19" },
                 new FontSizeComplexScript { Val = "19" },
-                new Languages { Val = "sv-SE" })),
+                new Languages { Val = L.T("sv-SE", "en-GB") })),
             new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(
                 new SpacingBetweenLines { After = "40", Line = "264", LineRule = LineSpacingRuleValues.Auto }))));
 

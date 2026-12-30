@@ -23,6 +23,9 @@ public sealed class AppSettings
     /// <summary>Utseende: "soft" = stilen Mjuk (ljus, standard), "dark" = mörkt.</summary>
     public string Theme { get; set; } = "soft";
 
+    /// <summary>Språk: "sv", "en" eller tomt = samma som Windows (se L.cs).</summary>
+    public string Language { get; set; } = "";
+
     private static AppSettings Load()
     {
         try

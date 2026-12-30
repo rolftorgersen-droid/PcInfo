@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using PcInfo.Services;
@@ -11,6 +12,9 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Namn som Windows översätter (t.ex. Windows-språket) visas på samma språk som programmet.
+        CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = L.Culture;
+
         // Temat måste läggas in innan huvudfönstret skapas, eftersom vyerna använder StaticResource.
         IsSoftTheme = AppSettings.Current.Theme != "dark";
         var theme = IsSoftTheme ? "Themes/SoftTheme.xaml" : "Themes/Theme.xaml";
@@ -22,7 +26,7 @@ public partial class App : Application
 
     private static void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show($"Ett oväntat fel inträffade:\n\n{e.Exception.Message}",
+        MessageBox.Show(L.T($"Ett oväntat fel inträffade:\n\n{e.Exception.Message}", $"An unexpected error occurred:\n\n{e.Exception.Message}"),
             $"{AppInfo.Name} {AppInfo.DisplayVersion}", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }

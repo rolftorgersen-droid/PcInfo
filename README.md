@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Version 1.4.1</b> · WPF · .NET 10 · Windows 10/11</p>
+<p align="center"><b>Version 1.5.0</b> · WPF · .NET 10 · Windows 10/11</p>
 
 PcInfo samlar in information om datorn det körs på – processor, grafikkort, minne, lagring, Windows-version, säkerhet med mera – och analyserar resultatet. Programmet pekar ut svagheter och ger konkreta tips på förbättringar. Allt kan sparas som en rapport i **PDF** eller **Word**.
 
@@ -23,6 +23,7 @@ PcInfo samlar in information om datorn det körs på – processor, grafikkort, 
 | **Dator & Windows** | Windows-version och build, aktivering, uppdateringar, drifttid, moderkort, BIOS/UEFI, autostart. |
 | **Säkerhet** | Virusskydd, brandvägg, UAC, TPM, Secure Boot och BitLocker. |
 | **Nätverk** | Aktiva nätverkskort med adresser och länkhastighet. |
+| **Om PcInfo** | Språk (svenska eller engelska), utseende och uppdateringar. |
 | *Alla sidor* | **Vad betyder det?** förklarar orden på sidan på vanlig svenska. |
 | **Spara rapport** | Spara som PDF eller Word, eller kopiera som text. |
 

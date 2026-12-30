@@ -1,25 +1,26 @@
 <UserControl x:Class="PcInfo.Views.FindingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcInfo">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="34,30,34,34" MaxWidth="980" HorizontalAlignment="Left">
 
             <Grid Margin="0,0,0,18">
                 <StackPanel>
-                    <TextBlock Text="Analys &amp; tips" Style="{StaticResource H1}" />
-                    <TextBlock Text="Svagheter, risker och styrkor som hittades – med förslag på vad du kan göra." Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                    <TextBlock Text="{l:T 'Analys &amp; tips', 'Analysis &amp; tips'}" Style="{StaticResource H1}" />
+                    <TextBlock Text="{l:T 'Svagheter, risker och styrkor som hittades – med förslag på vad du kan göra.', 'Weaknesses, risks and strengths that were found – with suggestions for what you can do.'}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
                 </StackPanel>
             </Grid>
 
             <!-- Filter -->
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                <CheckBox x:Name="ShowCritical" Content="Allvarliga" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
-                <CheckBox x:Name="ShowWarning" Content="Varningar" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
+                <CheckBox x:Name="ShowCritical" Content="{l:T 'Allvarliga', 'Critical'}" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
+                <CheckBox x:Name="ShowWarning" Content="{l:T 'Varningar', 'Warnings'}" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
                 <CheckBox x:Name="ShowInfo" Content="Tips" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,20,0" />
-                <CheckBox x:Name="ShowGood" Content="Styrkor" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                <CheckBox x:Name="ShowGood" Content="{l:T 'Styrkor', 'Strengths'}" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
             </StackPanel>
 
-            <TextBlock x:Name="EmptyText" Text="Inget att visa." Style="{StaticResource Muted}" Visibility="Collapsed" />
+            <TextBlock x:Name="EmptyText" Text="{l:T 'Inget att visa.', 'Nothing to show.'}" Style="{StaticResource Muted}" Visibility="Collapsed" />
 
             <ItemsControl x:Name="FindingList">
                 <ItemsControl.ItemTemplate>
@@ -51,7 +52,7 @@
                                     </Border>
                                     <!-- Öppnar rätt ställe i Windows (Services/FindingActions.cs) -->
                                     <Button HorizontalAlignment="Left" Margin="0,10,0,0" Click="Action_Click" Visibility="{Binding ActionVisibility}"
-                                            ToolTip="Öppnar sidan i Windows där du kan åtgärda det. PcInfo ändrar ingenting själv.">
+                                            ToolTip="{l:T 'Öppnar sidan i Windows där du kan åtgärda det. PcInfo ändrar ingenting själv.', 'Opens the page in Windows where you can fix it. PcInfo does not change anything itself.'}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8A7;" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding ActionText}" />

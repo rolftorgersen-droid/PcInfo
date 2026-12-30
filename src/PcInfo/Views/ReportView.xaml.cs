@@ -21,7 +21,7 @@ public partial class ReportView : UserControl
 
     private void Render()
     {
-        Preview.Text = ReportStore.Current is { } r ? TextExporter.Create(r) : "Informationen samlas in…";
+        Preview.Text = ReportStore.Current is { } r ? TextExporter.Create(r) : L.T("Informationen samlas in…", "Collecting information…");
     }
 
     private async void SavePdf_Click(object sender, RoutedEventArgs e) => await ExportActions.SaveAsync(ExportFormat.Pdf);

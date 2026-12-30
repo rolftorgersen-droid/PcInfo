@@ -49,6 +49,7 @@ SetupIconFile=..\src\PcInfo\Assets\PcInfo.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 WizardStyle=modern
+ShowLanguageDialog=auto
 WizardImageFile=WizardImage.bmp,WizardImage@2x.bmp
 WizardSmallImageFile=WizardSmallImage.bmp,WizardSmallImage@2x.bmp
 Compression=lzma2/max
@@ -57,19 +58,28 @@ CloseApplications=yes
 RestartApplications=no
 
 [Languages]
+; Windows språk avgör; engelska används om det varken är svenska eller engelska.
+Name: "english"; MessagesFile: "compiler:Default.isl"
 ; Svenska följer med Inno Setup sedan version 6.3 (annars hämtas filen vid bygget).
 #ifexist "Swedish.isl"
 Name: "swedish"; MessagesFile: "Swedish.isl"
+#define HasSwedish
 #elif FileExists(AddBackslash(CompilerPath) + "Languages\Swedish.isl")
 Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"
-#else
-Name: "english"; MessagesFile: "compiler:Default.isl"
+#define HasSwedish
 #endif
 
 [CustomMessages]
-DesktopIcon=Skapa en genväg på skrivbordet
-Shortcuts=Genvägar:
-LaunchApp=Starta PcInfo nu
+english.DesktopIcon=Create a desktop shortcut
+english.Shortcuts=Shortcuts:
+english.LaunchApp=Start PcInfo now
+english.AppComment=System information and suggestions for improvement
+#ifdef HasSwedish
+swedish.DesktopIcon=Skapa en genväg på skrivbordet
+swedish.Shortcuts=Genvägar:
+swedish.LaunchApp=Starta PcInfo nu
+swedish.AppComment=Systeminformation och förbättringstips
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:Shortcuts}"
@@ -78,7 +88,7 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:Sho
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Systeminformation och förbättringstips"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "{cm:AppComment}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]

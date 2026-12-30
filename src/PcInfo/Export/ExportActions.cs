@@ -22,15 +22,15 @@ public static class ExportActions
         var report = ReportStore.Current;
         if (report is null)
         {
-            MessageBox.Show(owner, "Informationen samlas fortfarande in. Försök igen om en stund.", AppInfo.Name);
+            MessageBox.Show(owner, L.T("Informationen samlas fortfarande in. Försök igen om en stund.", "The information is still being collected. Try again in a moment."), AppInfo.Name);
             return;
         }
 
         var pdf = format == ExportFormat.Pdf;
         var dlg = new SaveFileDialog
         {
-            Title = pdf ? "Spara rapport som PDF" : "Spara rapport som Word",
-            Filter = pdf ? "PDF-dokument (*.pdf)|*.pdf" : "Word-dokument (*.docx)|*.docx",
+            Title = pdf ? L.T("Spara rapport som PDF", "Save report as PDF") : L.T("Spara rapport som Word", "Save report as Word"),
+            Filter = pdf ? L.T("PDF-dokument (*.pdf)|*.pdf", "PDF document (*.pdf)|*.pdf") : L.T("Word-dokument (*.docx)|*.docx", "Word document (*.docx)|*.docx"),
             DefaultExt = pdf ? ".pdf" : ".docx",
             FileName = $"PcInfo-{SafeName(report.ComputerName)}-{report.Created:yyyy-MM-dd}",
             InitialDirectory = Directory.Exists(AppSettings.Current.ReportFolder)
@@ -60,14 +60,14 @@ public static class ExportActions
         catch (IOException ex)
         {
             Mouse.OverrideCursor = null;
-            MessageBox.Show(owner, $"Filen kunde inte sparas. Är den öppen i ett annat program?\n\n{ex.Message}",
+            MessageBox.Show(owner, L.T($"Filen kunde inte sparas. Är den öppen i ett annat program?\n\n{ex.Message}", $"The file could not be saved. Is it open in another program?\n\n{ex.Message}"),
                 AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         catch (Exception ex)
         {
             Mouse.OverrideCursor = null;
-            MessageBox.Show(owner, $"Rapporten kunde inte skapas:\n\n{ex.Message}",
+            MessageBox.Show(owner, L.T($"Rapporten kunde inte skapas:\n\n{ex.Message}", $"The report could not be created:\n\n{ex.Message}"),
                 AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -76,7 +76,7 @@ public static class ExportActions
             Mouse.OverrideCursor = null;
         }
 
-        var answer = MessageBox.Show(owner, $"Rapporten sparades:\n{path}\n\nVill du öppna den nu?",
+        var answer = MessageBox.Show(owner, L.T($"Rapporten sparades:\n{path}\n\nVill du öppna den nu?", $"The report was saved:\n{path}\n\nDo you want to open it now?"),
             AppInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Information);
         if (answer == MessageBoxResult.Yes) Ui.OpenFile(path);
     }

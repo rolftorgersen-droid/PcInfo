@@ -30,7 +30,7 @@ public static class StabilityCollector
             var cls = Wmi.Str(o, "PNPClass");
             s.ProblemDevices.Add(new ProblemDevice
             {
-                Name = name.Length > 0 ? name : cls.Length > 0 ? $"Okänd enhet ({cls})" : "Okänd enhet",
+                Name = name.Length > 0 ? name : cls.Length > 0 ? L.T($"Okänd enhet ({cls})", $"Unknown device ({cls})") : L.T("Okänd enhet", "Unknown device"),
                 DeviceClass = cls,
                 Code = code,
                 Problem = ProblemText(code),
@@ -41,24 +41,24 @@ public static class StabilityCollector
     /// <summary>Enhetshanterarens felkoder i klartext.</summary>
     private static string ProblemText(int code) => code switch
     {
-        1 => "Är inte korrekt konfigurerad",
-        3 => "Drivrutinen kan vara skadad",
-        10 => "Kan inte starta",
-        12 => "Hittar inte tillräckligt med lediga resurser",
-        14 => "Fungerar först efter omstart",
-        18 => "Drivrutinen behöver installeras om",
-        19 => "Fel i registret",
-        21 => "Håller på att tas bort av Windows",
-        22 => "Inaktiverad",
-        24 => "Saknas eller fungerar inte",
-        28 => "Drivrutin saknas",
-        31 => "Fungerar inte korrekt",
-        32 => "Drivrutinen är inaktiverad",
-        39 => "Drivrutinen kan inte läsas in",
-        43 => "Stoppad efter att ha rapporterat fel",
-        48 => "Drivrutinen är blockerad",
-        52 => "Drivrutinens signatur kan inte verifieras",
-        _ => $"Felkod {code}",
+        1 => L.T("Är inte korrekt konfigurerad", "Not configured correctly"),
+        3 => L.T("Drivrutinen kan vara skadad", "The driver may be corrupted"),
+        10 => L.T("Kan inte starta", "Cannot start"),
+        12 => L.T("Hittar inte tillräckligt med lediga resurser", "Cannot find enough free resources"),
+        14 => L.T("Fungerar först efter omstart", "Will not work until you restart"),
+        18 => L.T("Drivrutinen behöver installeras om", "The driver needs to be reinstalled"),
+        19 => L.T("Fel i registret", "Registry error"),
+        21 => L.T("Håller på att tas bort av Windows", "Being removed by Windows"),
+        22 => L.T("Inaktiverad", "Disabled"),
+        24 => L.T("Saknas eller fungerar inte", "Missing or not working"),
+        28 => L.T("Drivrutin saknas", "Driver missing"),
+        31 => L.T("Fungerar inte korrekt", "Not working correctly"),
+        32 => L.T("Drivrutinen är inaktiverad", "The driver is disabled"),
+        39 => L.T("Drivrutinen kan inte läsas in", "The driver cannot be loaded"),
+        43 => L.T("Stoppad efter att ha rapporterat fel", "Stopped after reporting problems"),
+        48 => L.T("Drivrutinen är blockerad", "The driver is blocked"),
+        52 => L.T("Drivrutinens signatur kan inte verifieras", "The driver's signature cannot be verified"),
+        _ => L.T($"Felkod {code}", $"Error code {code}"),
     };
 
     private static void ReadCrashes(StabilityData s)

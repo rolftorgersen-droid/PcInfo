@@ -31,7 +31,7 @@ public partial class OverviewView : UserControl
     {
         if (ReportStore.Current is not { } r) return;
 
-        SubtitleText.Text = $"{r.ComputerName} · insamlat {Format.DateAndTime(r.Created)}";
+        SubtitleText.Text = L.T($"{r.ComputerName} · insamlat {Format.DateAndTime(r.Created)}", $"{r.ComputerName} · collected {Format.DateAndTime(r.Created)}");
         Ring.Value = r.Score;
         Ring.RingBrush = Ui.ScoreBrush(r.Score);
         GradeText.Text = r.Grade;
@@ -41,7 +41,7 @@ public partial class OverviewView : UserControl
         GoodCount.Text = r.Count(Severity.Good).ToString();
         AdminCard.Visibility = r.Raw.Security.IsAdmin ? Visibility.Collapsed : Visibility.Visible;
 
-        SummaryCards.ItemsSource = r.Summary.Select(s => new SummaryVm(s.Key, IconFor(s.Label), s.Label, s.Value, s.Sub)).ToList();
+        SummaryCards.ItemsSource = r.Summary.Select(s => new SummaryVm(s.Key, IconFor(s.Key, s.Label), s.Label, s.Value, s.Sub)).ToList();
 
         RenderComparison(ReportStore.Comparison);
 
@@ -60,29 +60,29 @@ public partial class OverviewView : UserControl
         }
 
         CompareCard.Visibility = Visibility.Visible;
-        CompareTitle.Text = $"Sedan förra kontrollen ({Format.DateAndTime(c.PreviousDate)})";
-        CompareScore.Text = c.Change == 0 ? $"Betyg {c.Score} (oförändrat)" : $"Betyg {c.PreviousScore} → {c.Score} ({c.Change:+0;-0})";
+        CompareTitle.Text = L.T($"Sedan förra kontrollen ({Format.DateAndTime(c.PreviousDate)})", $"Since the last check ({Format.DateAndTime(c.PreviousDate)})");
+        CompareScore.Text = c.Change == 0 ? L.T($"Betyg {c.Score} (oförändrat)", $"Score {c.Score} (unchanged)") : L.T($"Betyg {c.PreviousScore} → {c.Score} ({c.Change:+0;-0})", $"Score {c.PreviousScore} → {c.Score} ({c.Change:+0;-0})");
         CompareScore.Foreground = (System.Windows.Media.Brush)FindResource(c.Change > 0 ? "GoodBrush" : c.Change < 0 ? "BadBrush" : "MutedBrush");
 
         var good = (System.Windows.Media.Brush)FindResource("GoodBrush");
         var warn = (System.Windows.Media.Brush)FindResource("WarnBrush");
         var muted = (System.Windows.Media.Brush)FindResource("MutedBrush");
         var rows = new List<ChangeVm>();
-        rows.AddRange(c.Fixed.Select(f => new ChangeVm("\uE73E", $"Åtgärdat: {f.Title}", good)));
-        rows.AddRange(c.New.Select(f => new ChangeVm("\uE7BA", $"Nytt: {f.Title}", warn)));
+        rows.AddRange(c.Fixed.Select(f => new ChangeVm("\uE73E", L.T($"Åtgärdat: {f.Title}", $"Fixed: {f.Title}"), good)));
+        rows.AddRange(c.New.Select(f => new ChangeVm("\uE7BA", L.T($"Nytt: {f.Title}", $"New: {f.Title}"), warn)));
         if (rows.Count == 0)
-            rows.Add(new ChangeVm("\uE946", c.NoChanges ? "Inga ändringar – samma resultat som förra gången." : "Inga problem har åtgärdats eller tillkommit.", muted));
+            rows.Add(new ChangeVm("\uE946", c.NoChanges ? L.T("Inga ändringar – samma resultat som förra gången.", "No changes – same result as last time.") : L.T("Inga problem har åtgärdats eller tillkommit.", "No problems have been fixed or added."), muted));
         CompareList.ItemsSource = rows;
     }
 
-    private static string IconFor(string label) => label switch
+    private static string IconFor(string key, string label) => key switch
     {
-        "Dator" => "",
-        "Windows" => "",
-        "Processor" => "",
-        "Grafik" => "",
-        "Minne" => "",
-        "Lagring" => "",
+        "system" when label != "Windows" => "",
+        "system" => "",
+        "cpu" => "",
+        "gpu" => "",
+        "ram" => "",
+        "storage" => "",
         _ => "",
     };
 

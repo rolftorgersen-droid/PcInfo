@@ -39,20 +39,20 @@ public partial class SectionView : UserControl
     {
         var show = GlossaryList.Visibility != Visibility.Visible;
         GlossaryList.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        GlossaryButtonText.Text = show ? "Dölj förklaringarna" : "Vad betyder det?";
+        GlossaryButtonText.Text = show ? L.T("Dölj förklaringarna", "Hide explanations") : L.T("Vad betyder det?", "What does it mean?");
     }
 
     /// <summary>Vilka analyskategorier som visas på vilken sida.</summary>
     private static readonly Dictionary<string, string[]> CategoryMap = new()
     {
-        ["system"] = ["Windows", "Firmware", "Stabilitet"],
+        ["system"] = ["Windows", "Firmware", L.T("Stabilitet", "Stability")],
         ["cpu"] = ["Processor"],
-        ["gpu"] = ["Grafik"],
-        ["ram"] = ["Minne"],
-        ["storage"] = ["Lagring"],
-        ["security"] = ["Säkerhet"],
-        ["network"] = ["Nätverk"],
-        ["battery"] = ["Batteri"],
+        ["gpu"] = [L.T("Grafik", "Graphics")],
+        ["ram"] = [L.T("Minne", "Memory")],
+        ["storage"] = [L.T("Lagring", "Storage")],
+        ["security"] = [L.T("Säkerhet", "Security")],
+        ["network"] = [L.T("Nätverk", "Network")],
+        ["battery"] = [L.T("Batteri", "Battery")],
     };
 
     public SectionView(string key)
