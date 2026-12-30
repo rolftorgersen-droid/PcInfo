@@ -16,6 +16,7 @@ public partial class AboutView : UserControl
         DescriptionText.Text = AppInfo.Description;
         RuntimeText.Text = L.T($"Körs på {AppInfo.Runtime}", $"Running on {AppInfo.Runtime}");
         CopyrightText.Text = AppInfo.Copyright;
+        PageLink.NavigateUri = new Uri(AppInfo.DownloadPage);
         UpdatesBox.IsChecked = AppSettings.Current.CheckForUpdates;
 
         // Det valda utseendet visas som en ifylld knapp

@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="sv">
+<html lang="{{T:sv||en}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PcInfo – ladda ner | RolfIT</title>
-<meta name="description" content="PcInfo för Windows: se allt om datorns processor, grafik, minne, lagring, Windows och säkerhet, hitta svagheter och få konkreta förbättringstips. Spara rapporten som PDF eller Word.">
+<title>{{T:PcInfo – ladda ner||PcInfo – free download}} | RolfIT</title>
+<meta name="description" content="{{T:PcInfo för Windows: se allt om datorns processor, grafik, minne, lagring, Windows och säkerhet, hitta svagheter och få konkreta förbättringstips. Spara rapporten som PDF eller Word.||PcInfo for Windows: see everything about your processor, graphics, memory, storage, Windows and security, find weaknesses and get practical tips. Save the report as PDF or Word.}}">
+<link rel="alternate" hreflang="sv" href="https://rolfit.se/program/pcinfo/">
+<link rel="alternate" hreflang="en" href="https://rolfit.se/program/pcinfo/en.html">
+<link rel="canonical" href="https://rolfit.se/program/pcinfo/{{T:||en.html}}">
 <link rel="icon" type="image/png" href="pcinfo-icon.png">
 <style>
   :root {
@@ -51,6 +54,7 @@
   details ul strong { color: var(--text); }
   code { background: var(--surface2); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; overflow-wrap: anywhere; }
   .req { color: var(--muted); font-size: 14.5px; }
+  .lang { margin: 0 0 18px; text-align: right; font-size: 14.5px; font-weight: 600; }
   .back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 600; text-decoration: none; }
   .back:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; text-align: center; }
@@ -67,48 +71,51 @@
 </head>
 <body>
 <div class="wrap">
+  <p class="lang">{{T:<a href="en.html" lang="en" hreflang="en">In English</a>||<a href="./" lang="sv" hreflang="sv">På svenska</a>}}</p>
   <header>
     <img src="pcinfo-icon.png" alt="">
     <div>
       <h1>Pc<span>Info</span></h1>
-      <p class="tag">Allt om din dator på ett ställe – med hälsopoäng, svagheter och konkreta tips på förbättringar.</p>
+      <p class="tag">{{T:Allt om din dator på ett ställe – med hälsopoäng, svagheter och konkreta tips på förbättringar.||Everything about your computer in one place, with a health score and practical tips.}}</p>
     </div>
   </header>
 
   <section class="card download">
     <div>
       <div class="ver">Version {{VERSION}}</div>
-      <div class="meta">Publicerad {{DATE}} · {{SIZE}} · Windows 10 och 11 (64-bitars)</div>
+      <div class="meta">{{T:Publicerad||Released}} {{DATE}} · {{SIZE}} · {{T:Windows 10 och 11 (64-bitars) · Svenska och engelska||Windows 10 and 11 (64-bit) · English and Swedish}}</div>
     </div>
     <a class="btn" href="{{FILE}}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
-      Ladda ner
+      {{T:Ladda ner||Download}}
     </a>
   </section>
-  <p class="note">Kör filen och följ guiden. Inga administratörsrättigheter behövs, och .NET följer med.
+  <p class="note">{{T:Kör filen och följ guiden. Inga administratörsrättigheter behövs, och .NET följer med.
     Varnar Windows SmartScreen klickar du på <em>Mer information</em> → <em>Kör ändå</em>.
-    Har du version 1.1.0 eller senare uppdaterar programmet sig självt – klicka på <em>Installera nu</em> när raden visas överst i fönstret.</p>
+    Har du version 1.1.0 eller senare uppdaterar programmet sig självt – klicka på <em>Installera nu</em> när raden visas överst i fönstret.||Run the file and follow the guide. No administrator rights are needed, and .NET is included.
+    If Windows SmartScreen shows a warning, click <em>More info</em> → <em>Run anyway</em>.
+    The program follows your Windows language. You can switch between English and Swedish under <em>About PcInfo</em>.}}</p>
 
   <section class="card">
-    <h2>Nytt i version {{VERSION}}</h2>
+    <h2>{{T:Nytt i version||New in version}} {{VERSION}}</h2>
     {{NOTES}}
   </section>
 
   <div class="grid">
-    <div class="feat"><b>Hälsopoäng</b><p>En samlad bedömning 0–100 av datorn, med de viktigaste förbättringarna direkt på översikten.</p></div>
-    <div class="feat"><b>Analys och tips</b><p>Hittar t.ex. Windows utan support, HDD som systemdisk, för lite eller felkonfigurerat minne, full disk och gamla drivrutiner.</p></div>
-    <div class="feat"><b>Hårdvara</b><p>Processor, grafikkort och skärmar, varje minnesmodul, diskar med hälsa och slitage samt batteri.</p></div>
-    <div class="feat"><b>Säkerhet</b><p>Virusskydd, brandvägg, UAC, TPM, Secure Boot och BitLocker – och vad du ska slå på.</p></div>
-    <div class="feat"><b>Rapport</b><p>Spara allt som PDF eller Word, eller kopiera som text – bra när du ska be om hjälp.</p></div>
-    <div class="feat"><b>Uppdaterar sig själv</b><p>Nya versioner hittas automatiskt och installeras med ett klick. Uppgifterna om datorn skickas aldrig någonstans.</p></div>
+    <div class="feat"><b>{{T:Hälsopoäng||Health score}}</b><p>{{T:En samlad bedömning 0–100 av datorn, med de viktigaste förbättringarna direkt på översikten.||An overall rating of your computer from 0 to 100, with the most important improvements right on the overview page.}}</p></div>
+    <div class="feat"><b>{{T:Analys och tips||Analysis and tips}}</b><p>{{T:Hittar t.ex. Windows utan support, HDD som systemdisk, för lite eller felkonfigurerat minne, full disk och gamla drivrutiner.||Finds problems such as an unsupported Windows version, an HDD as system disk, too little or misconfigured memory, a full disk and old drivers.}}</p></div>
+    <div class="feat"><b>{{T:Hårdvara||Hardware}}</b><p>{{T:Processor, grafikkort och skärmar, varje minnesmodul, diskar med hälsa och slitage samt batteri.||Processor, graphics cards and displays, every memory module, disks with health and wear, and the battery.}}</p></div>
+    <div class="feat"><b>{{T:Säkerhet||Security}}</b><p>{{T:Virusskydd, brandvägg, UAC, TPM, Secure Boot och BitLocker – och vad du ska slå på.||Antivirus, firewall, UAC, TPM, Secure Boot and BitLocker – and what you should turn on.}}</p></div>
+    <div class="feat"><b>{{T:Rapport||Report}}</b><p>{{T:Spara allt som PDF eller Word, eller kopiera som text – bra när du ska be om hjälp.||Save everything as PDF or Word, or copy it as text – useful when you ask someone for help.}}</p></div>
+    <div class="feat"><b>{{T:Uppdaterar sig själv||Updates itself}}</b><p>{{T:Nya versioner hittas automatiskt och installeras med ett klick. Uppgifterna om datorn skickas aldrig någonstans.||New versions are found automatically and installed with one click. The details about your computer are never sent anywhere.}}</p></div>
   </div>
 
-  <section class="card">
+{{T:  <section class="card">
     <h2>Tidigare versioner</h2>
-    {{HISTORY}}
+    %%HISTORY%%
   </section>
 
-  <footer>© {{YEAR}} Rolf Torgersen · <a href="https://rolfit.se/">rolfit.se</a></footer>
+||}}  <footer>© {{YEAR}} Rolf Torgersen · <a href="https://rolfit.se/">rolfit.se</a></footer>
 </div>
 </body>
 </html>

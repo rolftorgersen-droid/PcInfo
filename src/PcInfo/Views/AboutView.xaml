@@ -19,7 +19,7 @@
                     <TextBlock x:Name="RuntimeText" Text="" Style="{StaticResource Muted}" Margin="0,10,0,0" />
                     <TextBlock x:Name="CopyrightText" Text="" Style="{StaticResource Muted}" Margin="0,2,0,0" />
                     <TextBlock Margin="0,14,0,0">
-                        <Hyperlink NavigateUri="https://rolfit.se/program/pcinfo/" RequestNavigate="Link_RequestNavigate"
+                        <Hyperlink x:Name="PageLink" RequestNavigate="Link_RequestNavigate"
                                    Foreground="{StaticResource AccentBrush}">
                             rolfit.se/program/pcinfo
                         </Hyperlink>

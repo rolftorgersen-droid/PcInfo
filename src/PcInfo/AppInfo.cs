@@ -11,8 +11,8 @@ public static class AppInfo
 
     public static string RepoUrl => "https://github.com/rolftorgersen-droid/PcInfo";
 
-    /// <summary>Nedladdningssidan på rolfit.se.</summary>
-    public const string DownloadPage = "https://rolfit.se/program/pcinfo/";
+    /// <summary>Nedladdningssidan på rolfit.se, på samma språk som programmet.</summary>
+    public static string DownloadPage => L.T("https://rolfit.se/program/pcinfo/", "https://rolfit.se/program/pcinfo/en.html");
 
     /// <summary>T.ex. "1.0.0" eller "1.1.0-beta".</summary>
     public static string Version { get; } = ReadVersion();

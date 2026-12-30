@@ -19,7 +19,8 @@ kontrollerar varje push. Publiceringen körs **bara vid släpp**.
 2. **När Rolf säger "släpp":**
    - Höj versionen i `Directory.Build.props` (`VersionPrefix`): rättningar → PATCH, nya funktioner → MINOR.
    - Skriv ett nytt avsnitt överst i `CHANGELOG.md`: `## [X.Y.Z] – ÅÅÅÅ-MM-DD` med punkter som börjar med
-     `**Nytt**:`, `**Förbättrat**:` eller `**Rättat**:` (skrivet för användaren). Uppdatera versionen i `README.md` om den står där.
+     `**Nytt**:`, `**Förbättrat**:` eller `**Rättat**:` (skrivet för användaren). Skriv samma avsnitt på
+     engelska i `CHANGELOG.en.md` (`**New**:`, `**Improved**:`, `**Fixed**:`). Uppdatera versionen i `README.md` om den står där.
    - Commit till `main` med **`[släpp]`** i meddelandet (t.ex. `X.Y.Z: … [släpp]`) – vid merge av en gren:
      squash-merge med `[släpp]` i titeln. Bara då startar arbetsflödet **Bygg** och publicerar release `vX.Y.Z`
      på GitHub och filerna på `rolfit.se/program/pcinfo/`. Commits utan `[släpp]` kontrolleras bara, inget publiceras.
@@ -35,7 +36,8 @@ Säg ärligt att programmet inte har körts i molnmiljön – kontrollen där ä
   Samma lösning som CaptureScreen och Looper2 – håll dem lika.
 - Bygget och publiceringen: `.github/workflows/build.yml`. Ett skydd stoppar publicering av en äldre version.
   FTP-uppgifterna finns som hemligheter (`ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER`, `ROLFIT_FTP_PASSWORD`).
-- Nedladdningssidan: `web/template.html` + `web/build_page.py`. Kortet på programsidan: `web/card.json` +
+- Nedladdningssidan: `web/template.html` + `web/build_page.py` bygger både `index.html` (svenska) och `en.html` (engelska).
+  Texter skrivs på båda språken i mallen: `{{T:svenska||engelska}}`. Kortet på programsidan: `web/card.json` +
   `web/program_card.py` (bygget hämtar sidan från servern och lägger in/uppdaterar kortet).
 - Analysreglerna finns i `Services/Analyzer.cs`. Tabellen `Windows11Lifecycle` behöver fyllas på när Microsoft
   släpper en ny Windows 11-version.

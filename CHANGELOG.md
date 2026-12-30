@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.5.0] – 2026-12-30
+
+- **Nytt**: **PcInfo på engelska.** Välj *Svenska* eller *English* under *Om PcInfo → Språk*. Allt följer med: sidorna, analysen och tipsen, ordförklaringarna och rapporterna i PDF, Word och text. Första gången väljs språket efter Windows.
+- **Nytt**: installationsprogrammet och nedladdningssidan finns också på engelska.
+
 ## [1.4.1] – 2026-12-25
 
 - **Rättat**: beskrivningen på GitHub (README) stämmer nu med hur programmet byggs och släpps. Programmet fungerar som tidigare.

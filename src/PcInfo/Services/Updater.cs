@@ -114,7 +114,8 @@ public static class Updater
             {
                 Version = (tag.GetString() ?? "").TrimStart('v'),
                 DownloadUrl = url,
-                Notes = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "",
+                // Texten på GitHub är bara på svenska.
+                Notes = !L.IsEnglish && root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "",
                 PageUrl = root.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "",
             };
         }
@@ -125,8 +126,9 @@ public static class Updater
             {
                 Version = root.GetProperty("version").GetString() ?? "",
                 DownloadUrl = root.GetProperty("url").GetString() ?? "",
-                Notes = root.TryGetProperty("notes", out var n) ? n.GetString() ?? "" : "",
-                PageUrl = root.TryGetProperty("page", out var pg) ? pg.GetString() ?? "" : "",
+                // Nyheterna och sidan finns på båda språken i versionsfilen ("notes_en" och "page_en").
+                Notes = root.TryGetProperty(L.T("notes", "notes_en"), out var n) ? n.GetString() ?? "" : "",
+                PageUrl = root.TryGetProperty(L.T("page", "page_en"), out var pg) ? pg.GetString() ?? "" : "",
             };
         }
 

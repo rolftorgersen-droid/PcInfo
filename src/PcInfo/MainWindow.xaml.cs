@@ -156,7 +156,7 @@ public partial class MainWindow : Window
             UpdateHeading.Text = L.T($"Ny version av PcInfo: {info.Version}  (du har {AppInfo.Version})", $"New version of PcInfo: {info.Version}  (you have {AppInfo.Version})");
             var firstLine = info.Notes.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .FirstOrDefault(l => !l.StartsWith('#')) ?? "";
-            UpdateText.Text = firstLine.Length > 0 && !L.IsEnglish // nyheterna är skrivna på svenska
+            UpdateText.Text = firstLine.Length > 0
                 ? firstLine.TrimStart('-', ' ').Replace("**", "")
                 : L.T("Installeras på någon minut. Inställningarna finns kvar.", "Installs in about a minute. Your settings are kept.");
             UpdateButtons.IsEnabled = true;
