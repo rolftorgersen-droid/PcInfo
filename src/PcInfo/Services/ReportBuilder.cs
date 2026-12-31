@@ -77,7 +77,7 @@ public static class ReportBuilder
     private static InfoSection SystemSection(RawData r)
     {
         var m = r.Machine;
-        var s = new InfoSection("system", L.T("Dator & Windows", "Computer & Windows"), L.T("Datorn, operativsystemet, moderkortet och firmware.", "The computer, operating system, motherboard and firmware."), "");
+        var s = new InfoSection("system", L.T("Dator & Windows", "PC & Windows"), L.T("Datorn, operativsystemet, moderkortet och firmware.", "The computer, operating system, motherboard and firmware."), "");
 
         s.Groups.Add(new InfoGroup(L.T("Dator", "Computer"))
             .Add(L.T("Datornamn", "Computer name"), m.ComputerName)

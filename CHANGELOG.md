@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i PcInfo. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.5.1] – 2026-12-31
+
+- **Rättat**: på engelska fick menyvalet *Computer & Windows* inte plats i menyn. Det heter nu *PC & Windows*.
+
 ## [1.5.0] – 2026-12-30
 
 - **Nytt**: **PcInfo på engelska.** Välj *Svenska* eller *English* under *Om PcInfo → Språk*. Allt följer med: sidorna, analysen och tipsen, ordförklaringarna och rapporterna i PDF, Word och text. Första gången väljs språket efter Windows.

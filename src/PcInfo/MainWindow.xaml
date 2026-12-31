@@ -91,7 +91,7 @@
 
                         <TextBlock Text="SYSTEM" Style="{StaticResource Label}" Margin="12,20,0,8" />
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="system" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F4;" /><TextBlock Text="{l:T 'Dator &amp; Windows', 'Computer &amp; Windows'}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F4;" /><TextBlock Text="{l:T 'Dator &amp; Windows', 'PC &amp; Windows'}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="security" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE72E;" /><TextBlock Text="{l:T 'Säkerhet', 'Security'}" /></StackPanel>
