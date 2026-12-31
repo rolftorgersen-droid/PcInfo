@@ -37,7 +37,8 @@ Säg ärligt att programmet inte har körts i molnmiljön – kontrollen där ä
 - Bygget och publiceringen: `.github/workflows/build.yml`. Ett skydd stoppar publicering av en äldre version.
   FTP-uppgifterna finns som hemligheter (`ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER`, `ROLFIT_FTP_PASSWORD`).
 - Nedladdningssidan: `web/template.html` + `web/build_page.py` bygger både `index.html` (svenska) och `en.html` (engelska).
-  Texter skrivs på båda språken i mallen: `{{T:svenska||engelska}}`. Kortet på programsidan: `web/card.json` +
+  Texter skrivs på båda språken i mallen: `{{T:svenska||engelska}}`. Ska bara sidan ändras: commit på `main` med **`[sida]`**
+  startar arbetsflödet **Sida**, som laddar upp sidan utan att röra programmet eller versionen. Kortet på programsidan: `web/card.json` +
   `web/program_card.py` (bygget hämtar sidan från servern och lägger in/uppdaterar kortet).
 - Analysreglerna finns i `Services/Analyzer.cs`. Tabellen `Windows11Lifecycle` behöver fyllas på när Microsoft
   släpper en ny Windows 11-version.
